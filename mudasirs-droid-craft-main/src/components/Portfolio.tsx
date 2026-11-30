@@ -110,6 +110,29 @@ const aiBillOptimizerImages = [
   aboSim
 ];
 
+import hcCover from "@/assets/healthcareapp/cover.webp";
+import hcHome from "@/assets/healthcareapp/home_screen.webp";
+import hcSpecialities from "@/assets/healthcareapp/specialities_screen.webp";
+import hcSpecialityDetail from "@/assets/healthcareapp/speciality_detail_screen.webp";
+import hcDoctorProfile from "@/assets/healthcareapp/doctor_profile_screen.webp";
+import hcAppointment from "@/assets/healthcareapp/appointment_screen.webp";
+import hcChat from "@/assets/healthcareapp/chat_screen.webp";
+import hcPrescription from "@/assets/healthcareapp/prescription_screen.webp";
+import hcNotification from "@/assets/healthcareapp/notifictaion_screen.webp";
+import hcSettings from "@/assets/healthcareapp/settings_screen.webp";
+
+const healthcareAppImages = [
+  hcHome,
+  hcSpecialities,
+  hcSpecialityDetail,
+  hcDoctorProfile,
+  hcAppointment,
+  hcChat,
+  hcPrescription,
+  hcNotification,
+  hcSettings
+];
+
 import trCover from "@/assets/tradingapp/cover.webp";
 import trHome from "@/assets/tradingapp/home_screen.webp";
 import trDetail1 from "@/assets/tradingapp/detail_screen1.webp";
@@ -138,6 +161,10 @@ const PROJECT_LINKS = {
   smartLedger: {
     github: "https://github.com/mudasirunar/SmartLedger",
     apk: "https://github.com/mudasirunar/SmartLedger/releases/latest",
+  },
+  healthcareApp: {
+    github: "https://github.com/mudasirunar/Healthcare-And-Doctor-Appointment-Management-System",
+    apk: "https://github.com/mudasirunar/Healthcare-And-Doctor-Appointment-Management-System/releases/latest",
   },
   tradingApp: {
     github: "https://github.com/mudasirunar/trading-app-flutter",
@@ -1383,6 +1410,132 @@ const ApplyTrackDesc = () => (
   </div>
 );
 
+const HealthcareAppDesc = () => (
+  <div className="space-y-8 text-sm text-muted-foreground pb-6">
+    <div>
+      <h3 className="text-3xl font-bold text-foreground mb-4">Healthcare App — Multi-Portal Telemedicine &amp; Clinic Management Platform</h3>
+      <p className="text-base leading-relaxed">
+        Clinics and telemedicine services face concurrent appointment double-bookings, fragmented doctor credential verification, timezone drift, and missed patient alerts. Healthcare App unifies <strong>Patient</strong>, <strong>Doctor</strong>, and <strong>Admin</strong> portals inside one cross-platform Flutter application with transactional slot locking, formal appointment lifecycle governance, digital prescriptions, real-time consultation chat, and automated push notifications.
+      </p>
+      <ul className="mt-3 space-y-2 text-sm list-none">
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Three Role-Based Portals:</strong> Dispatches authenticated users via <code>RoleDispatcherScreen</code> across 28+ <code>go_router</code> routes tailored for Patients, Doctors, and Clinic Administrators.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Zero Double-Booking Concurrency Control:</strong> Uses deterministic lock documents (<code>slots/&#123;doctorId&#125;_&#123;yyyyMMddTHHmm&#125;</code>) inside <code>FirebaseFirestore.runTransaction</code> to atomically claim and release slots.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Formal Appointment State Machine:</strong> Enforces legal status transitions (<code>requested → confirmed/rejected/cancelled → inProgress → completed</code>), audit <code>statusHistory</code> appends, UTC ISO-8601 normalization, and a 2-hour patient cancellation lockout.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Event-Driven Push Notifications:</strong> Firebase Cloud Functions (<code>onCreate</code> triggers) dispatch high-priority Android/APNs FCM alerts to user tokens and broadcast new bookings to the <code>admin_notifications</code> topic.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Real-Time Teleconsultation &amp; Presence:</strong> Includes appointment-scoped chat with simulated video call session logging (<code>VIDEO_CALL:&lt;seconds&gt;</code>) and <code>WidgetsBindingObserver</code> online/last-seen presence syncing.</span></li>
+      </ul>
+    </div>
+
+    <div className="bg-card/30 dark:bg-card/15 backdrop-blur-xl p-6 rounded-2xl border border-border/50 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]">
+      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Sparkles className="w-5 h-5 text-primary" /> Key Features
+      </h4>
+      <div className="space-y-4">
+        <div>
+          <strong className="text-foreground">Patient Portal &amp; Teleconsultation</strong>
+          <ul className="mt-2 space-y-2 ml-1 text-sm list-none">
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Specialist Discovery &amp; Smart Search:</strong> Browse verified doctors by medical specialty with multi-criteria filtering and smart search.</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Atomic Slot Booking &amp; Rescheduling:</strong> Reserve and reschedule time slots with real-time conflict protection (<code>SlotAlreadyBookedException</code>) and localized timezone rendering.</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Consultation Chat &amp; Prescriptions Wallet:</strong> Message doctors in real time, log simulated video consultation sessions directly into chat threads, and access issued digital prescriptions.</span></li>
+          </ul>
+        </div>
+        <div>
+          <strong className="text-foreground">Doctor Workspace</strong>
+          <ul className="mt-2 space-y-2 ml-1 text-sm list-none">
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Agenda &amp; Request Approval Queue:</strong> Manage daily appointment schedules, approve or reject incoming requests, and transition consultations through completion.</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Digital Prescription Builder:</strong> Create and issue structured prescriptions (<code>DoctorPrescriptionScreen</code>) linked to patient appointments.</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Practice Insights &amp; Live Presence:</strong> Track practice metrics while automatically syncing online availability (<code>isOnline</code>/<code>lastSeen</code>) across <code>/users</code> and <code>/doctors</code>.</span></li>
+          </ul>
+        </div>
+        <div>
+          <strong className="text-foreground">Admin Governance &amp; Notifications</strong>
+          <ul className="mt-2 space-y-2 ml-1 text-sm list-none">
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Doctor Verification Desk:</strong> Review and approve doctor credentials before exposing profiles to patients.</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Specialty Taxonomy &amp; Platform Analytics:</strong> Manage medical specialties CRUD, monitor platform appointments/users, and receive topic-broadcast admin alerts.</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Dual Local &amp; Push Alerts:</strong> Combines Cloud Functions FCM delivery with <code>flutter_local_notifications</code> (with Android Core Library Desugaring enabled).</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Database className="w-5 h-5 text-purple" /> Architecture &amp; Technical Highlights
+      </h4>
+      <p className="mb-4 text-base">Feature-first Clean Architecture (<code>features/&#123;admin,appointment,auth,consultation,doctor,notifications,patient&#125;</code>) backed by a centralized Riverpod 2 reactive provider graph and Firebase Cloud Functions:</p>
+      <ul className="space-y-3">
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>Reactive State &amp; Dual Repositories:</strong> 960-line Riverpod <code>StreamProvider</code>/<code>Provider</code> graph (<code>app_providers.dart</code>) decoupled behind repository interfaces with dual <code>Firebase*Repository</code> and <code>Mock*Repository</code> implementations.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>Serverless Triggers &amp; Local Emulators:</strong> Node.js Cloud Functions (<code>functions/index.js</code>) with <code>firebase.json</code> configured for Cloud Functions deployment, <code>docs/firestore.rules</code>, and Firestore Emulator Suite (<code>8080</code>/<code>4000</code>).</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>Field-Level RBAC Security Rules &amp; Testing:</strong> 184-line <code>firestore.rules</code> gating verified-doctor reads, participant-only chat, and <code>diff().affectedKeys().hasOnly(['isRead', 'isDelivered'])</code> patient updates, backed by 9 automated unit and widget test files (~42 test cases covering booking concurrency, state transitions, cancellation rules, and smart search).</span></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Layers className="w-5 h-5 text-teal" /> Tech Stack
+      </h4>
+      <div className="flex flex-wrap gap-2 mb-2">
+        {[
+          "Flutter",
+          "Dart 3",
+          "flutter_riverpod",
+          "go_router",
+          "Firebase Auth",
+          "Cloud Firestore",
+          "Firebase Cloud Messaging (FCM)",
+          "Firebase Cloud Functions",
+          "Firebase Admin SDK",
+          "flutter_local_notifications",
+          "SharedPreferences",
+          "intl",
+        ].map((t) => (
+          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 backdrop-blur-md hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Zap className="w-5 h-5 text-yellow-500" /> Future Improvements
+      </h4>
+      <ul className="space-y-3">
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Live WebRTC Video Integration:</strong> Replace the simulated call lifecycle in <code>VideoConsultationScreen</code> with Agora or LiveKit WebRTC rooms for real-time audio/video consultations.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Encrypted EHR Attachments:</strong> Add Cloud Storage upload support for lab reports, imaging PDFs, and downloadable prescription PDFs.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Automated Reminder Scheduler:</strong> Add a scheduled Cloud Function cron job to send automated 24-hour and 1-hour pre-appointment reminders.</span></li>
+      </ul>
+    </div>
+
+    <div className="bg-primary/5 dark:bg-primary/[0.04] backdrop-blur-xl p-6 rounded-2xl border border-primary/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.03)]">
+      <h4 className="text-xl font-semibold text-foreground mb-3 flex items-center gap-2">
+        <Smartphone className="w-5 h-5 text-primary" /> Get the App
+      </h4>
+      <p className="text-base text-muted-foreground mb-6">
+        Download the Android APK or explore the GitHub repository to see the 3-portal Riverpod architecture, atomic Firestore slot locking, and Cloud Functions notification pipeline.
+      </p>
+      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-md mx-auto pt-2">
+        <a href={PROJECT_LINKS.healthcareApp.apk} target="_blank" rel="noreferrer" className="w-full sm:w-auto sm:flex-1 sm:max-w-[210px] flex justify-center">
+          <Button
+            size="lg"
+            className="relative overflow-hidden group/modalbtn rounded-full shadow-glow bg-primary hover:bg-primary/95 text-primary-foreground font-medium transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_6px_25px_rgba(59,130,246,0.4)] w-full max-w-[270px] sm:max-w-none h-11 px-5 text-sm"
+          >
+            <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover/modalbtn:translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out" />
+            <Download className="w-4 h-4 mr-2 transition-transform duration-200 group-hover/modalbtn:translate-y-0.5" /> Download APK
+          </Button>
+        </a>
+        <a href={PROJECT_LINKS.healthcareApp.github} target="_blank" rel="noreferrer" className="w-full sm:w-auto sm:flex-1 sm:max-w-[210px] flex justify-center">
+          <Button
+            size="lg"
+            variant="outline"
+            className="relative rounded-full border border-border/80 dark:border-white/15 bg-secondary/30 hover:bg-primary/10 text-foreground hover:text-primary hover:border-primary/50 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_0_18px_rgba(59,130,246,0.2)] group/modalcode font-medium w-full max-w-[270px] sm:max-w-none h-11 px-5 text-sm"
+          >
+            <Github className="w-4 h-4 mr-2 transition-transform duration-300 ease-out group-hover/modalcode:rotate-12 group-hover/modalcode:scale-110" /> View Source Code
+          </Button>
+        </a>
+      </div>
+    </div>
+  </div>
+);
+
 const TradingAppDesc = () => (
   <div className="space-y-8 text-sm text-muted-foreground pb-6">
     <div>
@@ -1989,10 +2142,11 @@ function Projects() {
       title: "ApplyTrack",
       tag: "Career & Job Hunt Cache",
       tagStyles: {
-        bg: "bg-blue-500/10 dark:bg-blue-500/15",
-        border: "border-blue-500/30",
-        text: "text-blue-700 dark:text-blue-400",
-        dot: "bg-blue-500 dark:bg-blue-400",
+        bg: "bg-slate-600/10 dark:bg-slate-300/15",
+        border: "border-slate-600/30 dark:border-slate-400/30",
+        text: "text-slate-700 dark:text-slate-300",
+        dot: "bg-slate-600 dark:bg-slate-300",
+        titleHover: "hover:text-slate-600 dark:hover:text-slate-300",
       },
       desc: "Offline-first career tracker with native Android and React+Vite web clients — local-first storage, background cloud sync, attachments, and an analytics dashboard.",
       desktopDesc: "An offline-first career application tracking ecosystem featuring dual clients: a native Kotlin & Jetpack Compose Android app and a React 19 + Vite web companion. Employs local-first persistence with zero-latency Room DB reads, background cloud sync via WorkManager to Firebase Firestore, Supabase Storage for resume and letter attachments, and an interactive conversion pipeline analytics dashboard.",
@@ -2021,6 +2175,7 @@ function Projects() {
         border: "border-teal-500/30",
         text: "text-teal-700 dark:text-teal-400",
         dot: "bg-teal-500 dark:bg-teal-400",
+        titleHover: "hover:text-teal-600 dark:hover:text-teal-400",
       },
       desc: "AI-powered Android finance tracker with smart ledger management, analytics, budgeting, and predictive insights.",
       desktopDesc: "An intelligent personal finance and ledger tracking platform built with Kotlin and Room Database. Combines dynamic single, monthly, and custom date-range ledgers with Groq API AI models for predictive seasonal expense forecasting. Features multi-receipt photo attachments, smart reminders with quick-replies, interactive financial charts, automated Google Drive backups, and a 15-day safe-deletion trash bin.",
@@ -2035,18 +2190,41 @@ function Projects() {
       deviceType: "phone",
     },
     {
+      title: "Healthcare App",
+      tag: "HealthTech & Telemedicine",
+      tagStyles: {
+        bg: "bg-[#0A66C2]/10 dark:bg-[#0A66C2]/20",
+        border: "border-[#0A66C2]/30 dark:border-[#3898EC]/35",
+        text: "text-[#0A66C2] dark:text-[#60A5FA]",
+        dot: "bg-[#0A66C2] dark:bg-[#60A5FA]",
+        titleHover: "hover:text-[#0A66C2] dark:hover:text-[#60A5FA]",
+      },
+      desc: "Multi-portal Flutter telemedicine and clinic management app unifying Patient, Doctor, and Admin workflows with atomic slot-locking, real-time consultation chat, and Cloud Functions FCM alerts.",
+      desktopDesc: "A role-based Flutter telemedicine platform built with Clean Architecture, Riverpod 2, and 28+ GoRouter routes across Patient, Doctor, and Admin portals. Prevents double-booking via deterministic Firestore slot-lock transactions and a formal appointment state machine, while integrating real-time consultation chat, digital prescriptions, live presence tracking, and event-driven Firebase Cloud Functions push notifications.",
+      tech: ["Flutter", "Riverpod", "GoRouter", "Cloud Functions", "FCM"],
+      gradient: "from-[#0A66C2] to-[#0D9488]",
+      githubLink: PROJECT_LINKS.healthcareApp.github,
+      apkLink: PROJECT_LINKS.healthcareApp.apk,
+      images: healthcareAppImages,
+      longDesc: <HealthcareAppDesc />,
+      coverImage: hcCover,
+      previewScreen: hcHome,
+      deviceType: "phone",
+    },
+    {
       title: "Trading App",
       tag: "FinTech & Market Terminal",
       tagStyles: {
-        bg: "bg-emerald-500/10 dark:bg-emerald-500/15",
-        border: "border-emerald-500/30",
-        text: "text-emerald-700 dark:text-emerald-400",
-        dot: "bg-emerald-500 dark:bg-emerald-400",
+        bg: "bg-[#2563EB]/10 dark:bg-[#2F68F6]/15",
+        border: "border-[#2563EB]/30 dark:border-[#2F68F6]/35",
+        text: "text-[#2563EB] dark:text-[#6094FF]",
+        dot: "bg-[#2563EB] dark:bg-[#2F68F6]",
+        titleHover: "hover:text-[#2563EB] dark:hover:text-[#6094FF]",
       },
       desc: "Real-time Flutter paper-trading terminal featuring custom Canvas candlestick charts, Market/Limit/Stop-Loss order matching, live price alerts, and native iOS UIKit controls built with BLoC architecture.",
       desktopDesc: "A zero-dependency-charting Flutter market terminal powered by a Geometric Brownian Motion price engine and a reactive multi-BLoC pipeline. Supports Market, Limit, and Stop-Loss trading with cash escrow, cost-basis P&L tracking, live price alerts, custom Canvas OHLCV charts with touch-scrubbing crosshairs, and native Swift UiKitView navigation alongside 19 automated test suites.",
       tech: ["Flutter", "Dart", "BLoC", "CustomPaint", "Swift UIKit", "SharedPreferences"],
-      gradient: "from-emerald-500 to-teal-600",
+      gradient: "from-[#2F68F6] to-[#1E4FD9]",
       githubLink: PROJECT_LINKS.tradingApp.github,
       apkLink: PROJECT_LINKS.tradingApp.apk,
       images: tradingAppImages,
@@ -2063,6 +2241,7 @@ function Projects() {
         border: "border-emerald-500/30",
         text: "text-emerald-700 dark:text-emerald-400",
         dot: "bg-emerald-500 dark:bg-emerald-400",
+        titleHover: "hover:text-emerald-600 dark:hover:text-emerald-400",
       },
       desc: "AI-powered electricity bill optimizer using PRECON dataset — Seasonal bill prediction with Random Forest & 24-hour load forecasting with Bi-LSTM.",
       desktopDesc: "A Final Year Project (FYP at SSUET) energy intelligence system developed to combat Pakistan's slab tariff bill shock using the real-world PRECON residential dataset. Combines Random Forest regression with KNN 'Energy Twin' archetype matching for long-term seasonal forecasting, a Bidirectional LSTM neural network for 24-hour load forecasting, and a digital twin consumption simulator with NEPRA tariff logic.",
@@ -2256,7 +2435,9 @@ function Projects() {
                             setSelectedProject(p);
                             logAnalyticsEvent("project_click", { project_title: p.title, link_type: "details" });
                           }}
-                          className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-foreground hover:text-primary cursor-pointer transition-colors"
+                          className={`text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-foreground ${
+                            p.tagStyles?.titleHover || "hover:text-primary"
+                          } cursor-pointer transition-colors`}
                         >
                           {p.title}
                         </h3>
@@ -2323,12 +2504,12 @@ function Projects() {
                           alt={`${p.title} atmospheric background UI`}
                           loading="lazy"
                           decoding="async"
-                          className="absolute inset-0 w-full h-full object-cover blur-sm opacity-40 scale-110 group-hover:scale-115 transition-transform duration-700 ease-out"
+                          className="absolute inset-0 w-full h-full object-cover blur-[2px] opacity-65 scale-105 group-hover:scale-110 transition-transform duration-700 ease-out"
                         />
                       ) : (
                         <div className={`absolute inset-0 bg-gradient-to-tr ${p.gradient} opacity-20`} />
                       )}
-                      <div className="absolute inset-0 bg-black/40" />
+                      <div className="absolute inset-0 bg-black/25" />
 
                       {/* Foreground Device Chassis */}
                       {p.deviceType === "browser" ? (

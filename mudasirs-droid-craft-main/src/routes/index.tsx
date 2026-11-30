@@ -123,6 +123,15 @@ export const Route = createFileRoute("/")({
                 {
                   "@type": "SoftwareApplication",
                   "position": 3,
+                  "name": "Healthcare App",
+                  "operatingSystem": "Android, iOS",
+                  "applicationCategory": "HealthApplication",
+                  "description": "Cross-platform Flutter telemedicine and clinic management app unifying Patient, Doctor, and Admin portals with Riverpod, GoRouter, atomic Firestore slot-locking, and Firebase Cloud Functions push notifications.",
+                  "url": "https://github.com/mudasirunar/Healthcare-And-Doctor-Appointment-Management-System",
+                },
+                {
+                  "@type": "SoftwareApplication",
+                  "position": 4,
                   "name": "Trading App",
                   "operatingSystem": "Android, iOS",
                   "applicationCategory": "FinanceApplication",
@@ -131,7 +140,7 @@ export const Route = createFileRoute("/")({
                 },
                 {
                   "@type": "SoftwareApplication",
-                  "position": 4,
+                  "position": 5,
                   "name": "AI Bill Optimizer (FYP)",
                   "operatingSystem": "Web, Python Backend",
                   "applicationCategory": "UtilitiesApplication",
