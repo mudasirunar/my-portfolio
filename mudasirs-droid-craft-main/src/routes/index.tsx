@@ -123,6 +123,15 @@ export const Route = createFileRoute("/")({
                 {
                   "@type": "SoftwareApplication",
                   "position": 3,
+                  "name": "Trading App",
+                  "operatingSystem": "Android, iOS",
+                  "applicationCategory": "FinanceApplication",
+                  "description": "Cross-platform Flutter paper-trading and stock market terminal featuring a Geometric Brownian Motion tick engine, Market/Limit/Stop-Loss order matching, custom Canvas candlestick charts, and native iOS UIKit controls.",
+                  "url": "https://github.com/mudasirunar/trading-app-flutter",
+                },
+                {
+                  "@type": "SoftwareApplication",
+                  "position": 4,
                   "name": "AI Bill Optimizer (FYP)",
                   "operatingSystem": "Web, Python Backend",
                   "applicationCategory": "UtilitiesApplication",

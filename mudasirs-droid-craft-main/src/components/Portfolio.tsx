@@ -110,6 +110,25 @@ const aiBillOptimizerImages = [
   aboSim
 ];
 
+import trCover from "@/assets/tradingapp/cover.webp";
+import trHome from "@/assets/tradingapp/home_screen.webp";
+import trDetail1 from "@/assets/tradingapp/detail_screen1.webp";
+import trDetail2 from "@/assets/tradingapp/detail_screen2.webp";
+import trPortfolio1 from "@/assets/tradingapp/portfolio_screen1.webp";
+import trPortfolio2 from "@/assets/tradingapp/portfolio_screen2.webp";
+import trWatchlist from "@/assets/tradingapp/watchlist_screen.webp";
+import trSettings from "@/assets/tradingapp/settings_screen.webp";
+
+const tradingAppImages = [
+  trHome,
+  trDetail1,
+  trDetail2,
+  trPortfolio1,
+  trPortfolio2,
+  trWatchlist,
+  trSettings
+];
+
 const PROJECT_LINKS = {
   applyTrack: {
     github: "https://github.com/mudasirunar/ApplyTrack",
@@ -119,6 +138,10 @@ const PROJECT_LINKS = {
   smartLedger: {
     github: "https://github.com/mudasirunar/SmartLedger",
     apk: "https://github.com/mudasirunar/SmartLedger/releases/latest",
+  },
+  tradingApp: {
+    github: "https://github.com/mudasirunar/trading-app-flutter",
+    apk: "https://github.com/mudasirunar/trading-app-flutter/releases/latest",
   },
   billOptimizer: {
     github: "https://github.com/mudasirunar/bill-optimizer",
@@ -1360,6 +1383,131 @@ const ApplyTrackDesc = () => (
   </div>
 );
 
+const TradingAppDesc = () => (
+  <div className="space-y-8 text-sm text-muted-foreground pb-6">
+    <div>
+      <h3 className="text-3xl font-bold text-foreground mb-4">Trading App — Real-Time Paper Trading &amp; Market Terminal</h3>
+      <p className="text-base leading-relaxed">
+        Aspiring retail traders need a realistic environment to practice order execution, portfolio management, and technical chart reading without risking real capital. Trading App delivers a self-contained, real-time stock and asset market terminal with stochastic price simulation, multi-order-type paper trading, live price alerts, and custom high-FPS financial charting built entirely in Flutter and Dart.
+      </p>
+      <ul className="mt-3 space-y-2 text-sm list-none">
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Stochastic Market Feed:</strong> Simulates live market ticks every 1.5 seconds using Geometric Brownian Motion with Box-Muller Gaussian variates, sector volatility, mean-reverting drift, and bid/ask spreads.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Complete Paper Trading Engine:</strong> Executes instant Market orders and price-triggered Limit and Stop-Loss Buy/Sell orders with $1.00 simulated fees, cash escrow, price-improvement refunds, and weighted average cost basis.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Zero-Package Financial Charting:</strong> Renders interactive Candlestick and Line/Area charts, volume histograms, and touch-scrubbing crosshair tooltips with haptics via custom <code>CustomPaint</code> (<code>_FinancialChartPainter</code>).</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Native Platform Polish:</strong> Pairs Swift <code>UiKitView</code> native tab bars and segmented controls on iOS with a dual-<code>SpringSimulation</code> draggable <code>LiquidGlassBottomBar</code> on Android.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Verified Test Coverage:</strong> Backed by 19 automated unit, BLoC (<code>bloc_test</code>), and widget test files (~115 test cases) using a deterministic seeded RNG for reproducible market assertions.</span></li>
+      </ul>
+    </div>
+
+    <div className="bg-card/30 dark:bg-card/15 backdrop-blur-xl p-6 rounded-2xl border border-border/50 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]">
+      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Sparkles className="w-5 h-5 text-primary" /> Key Features
+      </h4>
+      <div className="space-y-4">
+        <div>
+          <strong className="text-foreground">Market Data &amp; Interactive Charting</strong>
+          <ul className="mt-2 space-y-2 ml-1 text-sm list-none">
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Live OHLCV Engine:</strong> Streams live ticks, 25-point sliding sparklines, and mutating OHLCV candles across 5 timeframes (<code>1D</code>, <code>1W</code>, <code>1M</code>, <code>3M</code>, <code>1Y</code>).</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Custom Financial Chart:</strong> Switches smoothly between Candlestick and Line/Area views with volume bars and haptic touch-scrubbing crosshairs.</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Watchlists &amp; Price Alerts:</strong> Manages custom watchlists and evaluates target-price triggers on every market tick, surfacing a root-overlay <code>InAppAlertBanner</code>.</span></li>
+          </ul>
+        </div>
+        <div>
+          <strong className="text-foreground">Order Execution &amp; Portfolio Ledger</strong>
+          <ul className="mt-2 space-y-2 ml-1 text-sm list-none">
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Multi-Order Ticket:</strong> Supports Market, Limit, and Stop-Loss Buy/Sell orders with buying-power and share-balance validation.</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Escrow &amp; Cost-Basis Math:</strong> Reserves cash on pending Buy orders, issues price-improvement refunds on favorable Limit fills, refunds on cancellation, and computes live mark-to-market P&amp;L.</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Transaction Ledger &amp; Persistence:</strong> Records full order execution history (<code>TransactionModel</code>) and persists account, portfolio, watchlist, alert, and theme state locally via <code>SharedPreferences</code>.</span></li>
+          </ul>
+        </div>
+        <div>
+          <strong className="text-foreground">Cross-Platform UI &amp; Controls</strong>
+          <ul className="mt-2 space-y-2 ml-1 text-sm list-none">
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Native iOS Swift Bridges:</strong> Embeds native UIKit tab bars and segmented controls directly inside Flutter via <code>UiKitView</code> factories (<code>NativeTabBarFactory</code>, <code>NativeSegmentedControlFactory</code>, <code>NativeSegmentedTabsFactory</code>).</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Spring-Physics Android Navigation:</strong> Implements a draggable liquid-glass lens bottom bar driven by dual <code>SpringSimulation</code> physics.</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Adaptive Theming &amp; Settings:</strong> Dedicated <code>SettingsScreen</code> and <code>ThemeCubit</code> with instant light/dark switching and centralized <code>AppHaptics</code>.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Database className="w-5 h-5 text-purple" /> Architecture &amp; Technical Highlights
+      </h4>
+      <p className="mb-4 text-base">Layered BLoC architecture (<code>blocs/</code>, <code>models/</code>, <code>repositories/</code>, <code>services/</code>, <code>views/</code>, <code>core/</code>) with interface-driven repositories and decoupled cross-BLoC stream pipelines:</p>
+      <ul className="space-y-3">
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>Cross-BLoC Reactive Pipeline:</strong> Bridges <code>MarketBloc.stream</code> directly into <code>TradingBloc</code> (order matching and live mark-to-market valuation) and <code>AlertsBloc</code> (tick-level price alert evaluation) across 6 BLoCs/Cubits (<code>AuthBloc</code>, <code>MarketBloc</code>, <code>TradingBloc</code>, <code>WatchlistBloc</code>, <code>AlertsBloc</code>, <code>ThemeCubit</code>) monitored by <code>AppBlocObserver</code>.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>Interface-Driven Repositories:</strong> Abstracts all data and persistence behind 5 contracts (<code>IAuthRepository</code>, <code>IMarketRepository</code>, <code>ITradingRepository</code>, <code>IWatchlistRepository</code>, <code>IAlertsRepository</code>) backed by <code>LocalStorageService</code> (<code>SharedPreferences</code>) and <code>SimulatedExchangeDataSource</code>.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>Deterministic Testing &amp; Custom Rendering:</strong> Uses an injectable <code>randomSeed</code> in the GBM market engine for repeatable <code>bloc_test</code> and <code>flutter_test</code> suites, and eliminates third-party charting dependencies with custom Canvas painting and native Swift PlatformViews.</span></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Layers className="w-5 h-5 text-teal" /> Tech Stack
+      </h4>
+      <div className="flex flex-wrap gap-2 mb-2">
+        {[
+          "Flutter",
+          "Dart 3",
+          "flutter_bloc",
+          "Equatable",
+          "SharedPreferences",
+          "CustomPaint (Canvas)",
+          "Swift (UiKitView PlatformViews)",
+          "Cupertino Icons",
+          "bloc_test",
+          "flutter_test",
+          "flutter_lints",
+        ].map((t) => (
+          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 backdrop-blur-md hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Zap className="w-5 h-5 text-yellow-500" /> Future Improvements
+      </h4>
+      <ul className="space-y-3">
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Live Market Data Adapter:</strong> Swap <code>SimulatedExchangeDataSource</code> behind <code>IMarketRepository</code> with a real-time WebSocket market feed (e.g., Polygon.io or Alpaca) for live equities/crypto quotes.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Technical Indicators Overlay:</strong> Extend <code>_FinancialChartPainter</code> with toggleable SMA/EMA moving averages, Bollinger Bands, and RSI sub-charts.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Cloud Account Sync:</strong> Add remote backend persistence behind the existing repository interfaces to synchronize portfolios, watchlists, and triggered alerts across devices.</span></li>
+      </ul>
+    </div>
+
+    <div className="bg-primary/5 dark:bg-primary/[0.04] backdrop-blur-xl p-6 rounded-2xl border border-primary/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.03)]">
+      <h4 className="text-xl font-semibold text-foreground mb-3 flex items-center gap-2">
+        <Smartphone className="w-5 h-5 text-primary" /> Explore the Project
+      </h4>
+      <p className="text-base text-muted-foreground mb-6">
+        Explore the source code on GitHub to inspect the custom Canvas candlestick painter, Geometric Brownian Motion tick engine, and multi-BLoC paper-trading architecture.
+      </p>
+      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-md mx-auto pt-2">
+        <a href={PROJECT_LINKS.tradingApp.apk} target="_blank" rel="noreferrer" className="w-full sm:w-auto sm:flex-1 sm:max-w-[210px] flex justify-center">
+          <Button
+            size="lg"
+            className="relative overflow-hidden group/modalbtn rounded-full shadow-glow bg-primary hover:bg-primary/95 text-primary-foreground font-medium transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_6px_25px_rgba(59,130,246,0.4)] w-full max-w-[270px] sm:max-w-none h-11 px-5 text-sm"
+          >
+            <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover/modalbtn:translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out" />
+            <Download className="w-4 h-4 mr-2 transition-transform duration-200 group-hover/modalbtn:translate-y-0.5" /> Download APK
+          </Button>
+        </a>
+        <a href={PROJECT_LINKS.tradingApp.github} target="_blank" rel="noreferrer" className="w-full sm:w-auto sm:flex-1 sm:max-w-[210px] flex justify-center">
+          <Button
+            size="lg"
+            variant="outline"
+            className="relative rounded-full border border-border/80 dark:border-white/15 bg-secondary/30 hover:bg-primary/10 text-foreground hover:text-primary hover:border-primary/50 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_0_18px_rgba(59,130,246,0.2)] group/modalcode font-medium w-full max-w-[270px] sm:max-w-none h-11 px-5 text-sm"
+          >
+            <Github className="w-4 h-4 mr-2 transition-transform duration-300 ease-out group-hover/modalcode:rotate-12 group-hover/modalcode:scale-110" /> View Source Code
+          </Button>
+        </a>
+      </div>
+    </div>
+  </div>
+);
+
 const AiBillOptimizerDesc = () => (
   <div className="space-y-8 text-sm text-muted-foreground pb-6">
     <div>
@@ -1884,6 +2032,27 @@ function Projects() {
       longDesc: <SmartLedgerDesc />,
       coverImage: slCover,
       previewScreen: slDashboard,
+      deviceType: "phone",
+    },
+    {
+      title: "Trading App",
+      tag: "FinTech & Market Terminal",
+      tagStyles: {
+        bg: "bg-emerald-500/10 dark:bg-emerald-500/15",
+        border: "border-emerald-500/30",
+        text: "text-emerald-700 dark:text-emerald-400",
+        dot: "bg-emerald-500 dark:bg-emerald-400",
+      },
+      desc: "Real-time Flutter paper-trading terminal featuring custom Canvas candlestick charts, Market/Limit/Stop-Loss order matching, live price alerts, and native iOS UIKit controls built with BLoC architecture.",
+      desktopDesc: "A zero-dependency-charting Flutter market terminal powered by a Geometric Brownian Motion price engine and a reactive multi-BLoC pipeline. Supports Market, Limit, and Stop-Loss trading with cash escrow, cost-basis P&L tracking, live price alerts, custom Canvas OHLCV charts with touch-scrubbing crosshairs, and native Swift UiKitView navigation alongside 19 automated test suites.",
+      tech: ["Flutter", "Dart", "BLoC", "CustomPaint", "Swift UIKit", "SharedPreferences"],
+      gradient: "from-emerald-500 to-teal-600",
+      githubLink: PROJECT_LINKS.tradingApp.github,
+      apkLink: PROJECT_LINKS.tradingApp.apk,
+      images: tradingAppImages,
+      longDesc: <TradingAppDesc />,
+      coverImage: trCover,
+      previewScreen: trDetail1,
       deviceType: "phone",
     },
     {
