@@ -52,53 +52,6 @@ import atWebDashboard from "@/assets/applytrack/web_dashboard.webp";
 import atWebApplications from "@/assets/applytrack/webapp_applictaions_screen.webp";
 import atWebDetail from "@/assets/applytrack/webapp_detail_screen.webp";
 
-import bgCover from "@/assets/bentoapp/cover.webp";
-import bgHome from "@/assets/bentoapp/home_screen.webp";
-import bgAddDialog from "@/assets/bentoapp/add_collection_dialog.webp";
-import bgCustomize1 from "@/assets/bentoapp/customize_tile_screen.webp";
-import bgCustomize2 from "@/assets/bentoapp/customize_tile_screen_2.webp";
-import bgCollection from "@/assets/bentoapp/collection_screen.webp";
-import bgImageViewer from "@/assets/bentoapp/image_viewer_overlay.webp";
-
-import taCover from "@/assets/todoapp/cover.webp";
-import taHome from "@/assets/todoapp/home_screen.webp";
-import taTasks from "@/assets/todoapp/tasks_screen.webp";
-import taSearchHighlight from "@/assets/todoapp/search_highligth.webp";
-import taAiRewrite from "@/assets/todoapp/ai_rewrite_styling_dialog.webp";
-import taVoiceInput from "@/assets/todoapp/voice_input_bottom_sheet.webp";
-import taPdfPreview from "@/assets/todoapp/pdf_preview_screen.webp";
-
-import piCover from "@/assets/phoneinfo/cover.webp";
-import piHome from "@/assets/phoneinfo/home_screen.webp";
-import piAdvance1 from "@/assets/phoneinfo/advance_detail_screen.webp";
-import piApps from "@/assets/phoneinfo/apps_screen.webp";
-import piAdvance2 from "@/assets/phoneinfo/advance_detail_screen_2.webp";
-
-const phoneInfoImages = [
-  piHome,
-  piAdvance1,
-  piApps,
-  piAdvance2
-];
-
-const todoAppImages = [
-  taHome,
-  taTasks,
-  taSearchHighlight,
-  taAiRewrite,
-  taVoiceInput,
-  taPdfPreview
-];
-
-const bentoAppImages = [
-  bgHome,
-  bgAddDialog,
-  bgCustomize1,
-  bgCustomize2,
-  bgCollection,
-  bgImageViewer
-];
-
 const applyTrackImages = [
   atDashboard1,
   atDashboard2,
@@ -158,26 +111,14 @@ const aiBillOptimizerImages = [
 ];
 
 const PROJECT_LINKS = {
-  smartLedger: {
-    github: "https://github.com/mudasirunar/SmartLedger",
-    apk: "https://github.com/mudasirunar/SmartLedger/releases/latest",
-  },
-  bentoGrid: {
-    github: "https://github.com/mudasirunar/BentoGridApp",
-    apk: "https://github.com/mudasirunar/BentoGridApp/releases/latest",
-  },
-  todoApp: {
-    github: "https://github.com/mudasirunar/TodoApp",
-    apk: "https://github.com/mudasirunar/TodoApp/releases/latest",
-  },
-  phoneInfo: {
-    github: "https://github.com/mudasirunar/PhoneInfo",
-    apk: "https://github.com/mudasirunar/PhoneInfo/releases/latest",
-  },
   applyTrack: {
     github: "https://github.com/mudasirunar/ApplyTrack",
     apk: "https://github.com/mudasirunar/ApplyTrack/releases/latest",
     website: "https://apply-track-web.vercel.app",
+  },
+  smartLedger: {
+    github: "https://github.com/mudasirunar/SmartLedger",
+    apk: "https://github.com/mudasirunar/SmartLedger/releases/latest",
   },
   billOptimizer: {
     github: "https://github.com/mudasirunar/bill-optimizer",
@@ -1268,7 +1209,23 @@ const SmartLedgerDesc = () => (
 const ApplyTrackDesc = () => (
   <div className="space-y-8 text-sm text-muted-foreground pb-6">
     <div>
-      <h3 className="text-3xl font-bold text-foreground mb-4">ApplyTrack — Job Application Tracker</h3>
+      <h3 className="text-3xl font-bold text-foreground mb-3">ApplyTrack — Job Application Tracker</h3>
+      <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-blue-500/25 bg-blue-500/[0.07] dark:bg-blue-500/10 px-4 py-3 text-sm text-muted-foreground leading-relaxed">
+        <Award className="w-4 h-4 text-blue-500 dark:text-blue-400 shrink-0 mt-0.5" />
+        <span>
+          <strong className="text-foreground">Open-source recognition:</strong> Selected for the{" "}
+          <a
+            href="https://hub.xerj.org/contributors/mudasirunar"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-blue-600 dark:text-blue-400 underline decoration-blue-500/40 underline-offset-2 hover:text-blue-500 dark:hover:text-blue-300 hover:decoration-blue-400 transition-colors inline-flex items-center gap-0.5"
+          >
+            XERJ Corpus Hub
+            <ArrowUpRight className="w-3.5 h-3.5 inline" />
+          </a>{" "}
+          as a reference implementation for AI coding agents.
+        </span>
+      </div>
       <p className="text-base leading-relaxed">
         ApplyTrack is an offline‑first job application tracker built for people who want a fast, reliable way to manage opportunities from both mobile and the browser.
       </p>
@@ -1396,292 +1353,6 @@ const ApplyTrackDesc = () => (
             className="relative rounded-full border border-border/80 dark:border-white/15 bg-secondary/30 hover:bg-primary/10 text-foreground hover:text-primary hover:border-primary/50 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_0_18px_rgba(59,130,246,0.2)] group/modalcode font-medium w-full max-w-[270px] sm:max-w-none h-11 px-3 sm:px-3.5 text-xs sm:text-sm"
           >
             <Github className="w-4 h-4 mr-1.5 transition-transform duration-300 ease-out group-hover/modalcode:rotate-12 group-hover/modalcode:scale-110" /> View Source Code
-          </Button>
-        </a>
-      </div>
-    </div>
-  </div>
-);
-
-const BentoAppDesc = () => (
-  <div className="space-y-8 text-sm text-muted-foreground pb-6">
-    <div>
-      <h3 className="text-3xl font-bold text-foreground mb-4">Bento Grid App</h3>
-      <p className="text-base leading-relaxed">
-        Bento Grid App is a modern Android application that empowers users to curate stunning visual collections using a flexible, dynamic Bento-style grid system.
-      </p>
-      <p className="text-base leading-relaxed mt-3">
-        By allowing the creation of named collections, the app offers a highly aesthetic and customizable way to organize images, notes, and memories into beautifully balanced layouts.
-      </p>
-    </div>
-
-    <div className="bg-card/30 dark:bg-card/15 backdrop-blur-xl p-6 rounded-2xl border border-border/50 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]">
-      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-        <Sparkles className="w-5 h-5 text-primary" /> Features
-      </h4>
-      <div className="space-y-4">
-        <div>
-          <strong className="text-foreground">Grid System & Collections</strong>
-          <ul className="mt-2 space-y-2 ml-1 text-sm list-none">
-            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Dynamic Bento Layout:</strong> Intelligent grid system that auto-aligns items.</span></li>
-            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Multiple Shape Variations:</strong> Rectangular (Square, Tall, Wide, Small) and clipping shapes (Edged, Rounded, Circular).</span></li>
-            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Custom Collections:</strong> Create, edit, and organize multiple themed collections.</span></li>
-          </ul>
-        </div>
-        <div>
-          <strong className="text-foreground">UI/UX & Image Handling</strong>
-          <ul className="mt-2 space-y-2 ml-1 text-sm list-none">
-            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Rich Customization:</strong> Customize tile colors, text styling, typography, and content alignment.</span></li>
-            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Immersive Experience:</strong> Edge-to-edge design with dynamic status bar handling and smooth animations.</span></li>
-            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Advanced Image Viewer:</strong> Full-screen overlay with pinch-to-zoom and swipe-to-dismiss.</span></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <div>
-      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-        <Layers className="w-5 h-5 text-teal" /> Bento Grid System
-      </h4>
-      <p className="mb-4 text-base">The heart of Bento Grid is its advanced first-fit packing algorithm that dynamically arranges tiles to eliminate wasted space while maintaining the iconic "Bento Box" visual flow.</p>
-      <ul className="space-y-3">
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-teal mt-2 shrink-0" /><span><strong>Grid Dimensions & Shapes:</strong> Relies on a 4-column system supporting Square (2x2), Wide (4x1 / 4x2), Tall (2x4), and Small (1x2 / 2x1) tiles.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-teal mt-2 shrink-0" /><span><strong>Intelligent Auto-Alignment:</strong> The layout algorithm scans the grid from top-left to bottom-right, identifying the first available slot that fits the tile's exact dimensions without overlapping.</span></li>
-      </ul>
-    </div>
-
-    <div>
-      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-        <Cloud className="w-5 h-5 text-purple" /> Image Handling & Architecture
-      </h4>
-      <p className="mb-4 text-base">The application strictly follows the <strong>MVVM (Model-View-ViewModel)</strong> architectural pattern.</p>
-      <ul className="space-y-3 mb-6">
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>Upload & Optimization:</strong> Images are automatically downscaled and compressed (optimized to an 800px width) before being saved securely.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>Data Layer:</strong> Consists of BentoDatabase, BentoDao, and Entity classes. Provides reactive streams (Flow) of the stored collections.</span></li>
-      </ul>
-      <div className="flex flex-wrap gap-2 mb-2">
-        {["Kotlin", "Jetpack Compose", "Material Design 3", "Room Database", "Coil", "ZoomImage", "Coroutines & StateFlow", "MVVM"].map(t => (
-          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 backdrop-blur-md hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
-        ))}
-      </div>
-    </div>
-
-    <div>
-      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-        <Zap className="w-5 h-5 text-yellow-500" /> Future Improvements
-      </h4>
-      <ul className="space-y-3">
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Cloud Sync:</strong> Firebase or Google Drive integration to securely back up collections.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Drag & Drop Editing:</strong> Allow manual reordering of tiles within the grid.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Collaborative Collections:</strong> Share collections via a link for multi-user contributions.</span></li>
-      </ul>
-    </div>
-
-    <div className="bg-primary/5 dark:bg-primary/[0.04] backdrop-blur-xl p-6 rounded-2xl border border-primary/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.03)]">
-      <h4 className="text-xl font-semibold text-foreground mb-3 flex items-center gap-2">
-        <Smartphone className="w-5 h-5 text-primary" /> Get the App
-      </h4>
-      <p className="text-base text-muted-foreground mb-6">
-        Start curating beautiful bento layouts for your images and notes. Download the pre-built APK file directly to your phone, or check out the codebase on GitHub.
-      </p>
-      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-md mx-auto pt-2">
-        <a href={PROJECT_LINKS.bentoGrid.apk} target="_blank" rel="noreferrer" className="w-full sm:w-auto sm:flex-1 sm:max-w-[210px] flex justify-center">
-          <Button
-            size="lg"
-            className="relative overflow-hidden group/modalbtn rounded-full shadow-glow bg-primary hover:bg-primary/95 text-primary-foreground font-medium transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_6px_25px_rgba(59,130,246,0.4)] w-full max-w-[270px] sm:max-w-none h-11 px-5 text-sm"
-          >
-            <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover/modalbtn:translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out" />
-            <Download className="w-4 h-4 mr-2 transition-transform duration-200 group-hover/modalbtn:translate-y-0.5" /> Download APK
-          </Button>
-        </a>
-        <a href={PROJECT_LINKS.bentoGrid.github} target="_blank" rel="noreferrer" className="w-full sm:w-auto sm:flex-1 sm:max-w-[210px] flex justify-center">
-          <Button
-            size="lg"
-            variant="outline"
-            className="relative rounded-full border border-border/80 dark:border-white/15 bg-secondary/30 hover:bg-primary/10 text-foreground hover:text-primary hover:border-primary/50 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_0_18px_rgba(59,130,246,0.2)] group/modalcode font-medium w-full max-w-[270px] sm:max-w-none h-11 px-5 text-sm"
-          >
-            <Github className="w-4 h-4 mr-2 transition-transform duration-300 ease-out group-hover/modalcode:rotate-12 group-hover/modalcode:scale-110" /> View Source Code
-          </Button>
-        </a>
-      </div>
-    </div>
-  </div>
-);
-
-const TodoAppDesc = () => (
-  <div className="space-y-8 text-sm text-muted-foreground pb-6">
-    <div>
-      <h3 className="text-3xl font-bold text-foreground mb-4">TodoApp</h3>
-      <p className="text-base leading-relaxed">
-        TodoApp is a modern, feature-rich task management application designed to boost productivity. It goes beyond simple task lists by seamlessly integrating AI to refine and rewrite your tasks, voice input for hands-free data entry, and robust cloud sync to keep your projects updated across all your devices.
-      </p>
-    </div>
-
-    <div className="bg-card/30 dark:bg-card/15 backdrop-blur-xl p-6 rounded-2xl border border-border/50 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]">
-      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-        <Sparkles className="w-5 h-5 text-primary" /> Key Features
-      </h4>
-      <ul className="space-y-4 list-none">
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" /> <span><strong>Cloud Sync & Authentication:</strong> Seamlessly syncs your tasks and collections across multiple devices in real-time using Firebase. Includes offline support, robust conflict resolution, and seamless account linking via Google Sign-In.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" /> <span><strong>Voice-to-Text Entry:</strong> Integrated speech recognition allows you to quickly add or append text to tasks hands-free using your device's microphone.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" /> <span><strong>AI-Powered Task Rewriting:</strong> Utilizes the Groq API for rapid cloud inference to instantly rewrite task descriptions. Users can choose between Standard, Professional, and Casual styles to match the context of their work.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" /> <span><strong>Dynamic Search with Highlights:</strong> Instantly filter collections and tasks from the dashboard. The application dynamically highlights matching search queries directly within the text for rapid navigation and context discovery.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" /> <span><strong>Organized Collections:</strong> Group tasks into overarching projects or collections. Pin high-priority collections to the top of your workspace for immediate access.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" /> <span><strong>Visual Progress Tracking:</strong> Get a quick overview of your productivity with multi-color progress bars that dynamically reflect the ratio of completed tasks, including specialized indicators for "Favorited" tasks.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" /> <span><strong>PDF Preview & Export:</strong> Preview beautifully formatted PDF documents of your task collections before seamlessly exporting them for sharing or offline tracking. Customizable settings allow you to include or exclude summaries, favorites, and task statuses.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" /> <span><strong>Data Backup & Restore:</strong> Safely export and backup your entire workspace (including app settings and task data) locally or securely via Google Drive integration. Import your <code>.zip</code> backups at any time to restore your state.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" /> <span><strong>Interactive UI/UX:</strong> Built entirely with Jetpack Compose, featuring smooth swipe-to-dismiss actions, haptic feedback, spring-physics animations, and an intuitive, modern aesthetic.</span></li>
-      </ul>
-    </div>
-
-    <div>
-      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-        <Cpu className="w-5 h-5 text-primary" /> Tech Stack
-      </h4>
-      <div className="flex flex-wrap gap-2 mb-2">
-        {["Kotlin", "Jetpack Compose", "MVVM Architecture", "Room Database", "Firebase Firestore", "Firebase Authentication", "Android Credential Manager", "WorkManager", "Retrofit", "Coroutines & Flow", "Gson"].map(t => (
-          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 backdrop-blur-md hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
-        ))}
-      </div>
-    </div>
-
-    <div>
-      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-        <Layers className="w-5 h-5 text-teal" /> Architecture
-      </h4>
-      <p className="mb-4 text-base">This project follows the <strong>MVVM (Model-View-ViewModel)</strong> architectural pattern to ensure a clean separation of concerns and a highly testable, maintainable codebase.</p>
-      <ul className="space-y-3">
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-teal mt-2 shrink-0" /><span><strong>Model:</strong> Room Database acts as the fast local source of truth (<code>TodoGroupEntity</code>), while <code>SyncManager</code> coordinates with Firebase Firestore for real-time remote syncing.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-teal mt-2 shrink-0" /><span><strong>ViewModel:</strong> <code>TodoViewModel</code> manages the UI state, handles business logic (like the custom Undo/Redo stack), and acts as the bridge between the UI and the local repository using Kotlin Flows.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-teal mt-2 shrink-0" /><span><span><strong>View:</strong> Jetpack Compose screens (<code>DashboardScreen</code>, <code>AddTodoScreen</code>) observe the ViewModel's state flows and reactively render the UI.</span></span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-teal mt-2 shrink-0" /><span><strong>Network & Background Layer:</strong> A decoupled <code>AiHelper</code> object leverages Retrofit to handle asynchronous API calls to the Groq API. <code>SyncWorker</code> and <code>SyncManager</code> use WorkManager to guarantee eventual consistency for offline edits.</span></li>
-      </ul>
-    </div>
-
-    <div className="bg-primary/5 dark:bg-primary/[0.04] backdrop-blur-xl p-6 rounded-2xl border border-primary/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.03)]">
-      <h4 className="text-xl font-semibold text-foreground mb-3 flex items-center gap-2">
-        <Smartphone className="w-5 h-5 text-primary" /> Get the App
-      </h4>
-      <p className="text-base text-muted-foreground mb-6">
-        Enhance your daily productivity with AI-driven task organization. Download the installer APK directly to your Android device, or study the source code on GitHub.
-      </p>
-      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-md mx-auto pt-2">
-        <a href={PROJECT_LINKS.todoApp.apk} target="_blank" rel="noreferrer" className="w-full sm:w-auto sm:flex-1 sm:max-w-[210px] flex justify-center">
-          <Button
-            size="lg"
-            className="relative overflow-hidden group/modalbtn rounded-full shadow-glow bg-primary hover:bg-primary/95 text-primary-foreground font-medium transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_6px_25px_rgba(59,130,246,0.4)] w-full max-w-[270px] sm:max-w-none h-11 px-5 text-sm"
-          >
-            <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover/modalbtn:translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out" />
-            <Download className="w-4 h-4 mr-2 transition-transform duration-200 group-hover/modalbtn:translate-y-0.5" /> Download APK
-          </Button>
-        </a>
-        <a href={PROJECT_LINKS.todoApp.github} target="_blank" rel="noreferrer" className="w-full sm:w-auto sm:flex-1 sm:max-w-[210px] flex justify-center">
-          <Button
-            size="lg"
-            variant="outline"
-            className="relative rounded-full border border-border/80 dark:border-white/15 bg-secondary/30 hover:bg-primary/10 text-foreground hover:text-primary hover:border-primary/50 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_0_18px_rgba(59,130,246,0.2)] group/modalcode font-medium w-full max-w-[270px] sm:max-w-none h-11 px-5 text-sm"
-          >
-            <Github className="w-4 h-4 mr-2 transition-transform duration-300 ease-out group-hover/modalcode:rotate-12 group-hover/modalcode:scale-110" /> View Source Code
-          </Button>
-        </a>
-      </div>
-    </div>
-  </div>
-);
-
-const PhoneInfoDesc = () => (
-  <div className="space-y-8 text-sm text-muted-foreground pb-6">
-    <div>
-      <h3 className="text-3xl font-bold text-foreground mb-4">PhoneInfo</h3>
-      <p className="text-base leading-relaxed">
-        PhoneInfo is a modern Android utility application designed to provide comprehensive details about your device's hardware and software. Built with a clean, glassmorphic UI using Jetpack Compose, the app surfaces real-time metrics ranging from CPU and memory usage to battery health and sensor availability. It serves as a powerful, professional-grade diagnostic tool to help you understand the exact capabilities and status of your device.
-      </p>
-    </div>
-
-    <div className="bg-card/30 dark:bg-card/15 backdrop-blur-xl p-6 rounded-2xl border border-border/50 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]">
-      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-        <Sparkles className="w-5 h-5 text-primary" /> Key Features
-      </h4>
-      <div className="space-y-4">
-        <div>
-          <strong className="text-foreground">Device Overview & Diagnostics</strong>
-          <ul className="mt-2 space-y-2 ml-1 text-sm list-none">
-            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Quick-Glance Dashboard:</strong> Real-time core metrics like RAM usage, storage, CPU name, and battery health.</span></li>
-            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Advanced Hardware Diagnostics:</strong> Deep-dives into System & Identity, CPU & Memory, Camera Specs, Connectivity, Battery Analytics, and Sensors.</span></li>
-          </ul>
-        </div>
-        <div>
-          <strong className="text-foreground">App Management & Connectivity</strong>
-          <ul className="mt-2 space-y-2 ml-1 text-sm list-none">
-            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Application Management:</strong> Categorized app lists detailing exact storage footprints with sorting and search.</span></li>
-            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Internet Speed Test:</strong> Integrated secure network speed test (via Speakeasy) directly from the Wi-Fi details.</span></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <div>
-      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-        <Database className="w-5 h-5 text-purple" /> Data Collected
-      </h4>
-      <ul className="space-y-3">
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>CPU & Memory:</strong> Architecture, real-time core frequencies, thermal temp, RAM availability, and VM heap allocation.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>Battery & Display:</strong> Health status, temperature (°C), voltage, charging source, refresh rate (Hz), and density (DPI).</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>Network & OS:</strong> Wi-Fi SSID, link speed, cellular operator, Android version, SDK level, and build fingerprint.</span></li>
-      </ul>
-    </div>
-
-    <div>
-      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-        <Layers className="w-5 h-5 text-teal" /> Architecture & Tech Stack
-      </h4>
-      <p className="mb-4 text-base">Engineered using a clean <strong>MVVM (Model-View-ViewModel)</strong> architecture:</p>
-      <ul className="space-y-3 mb-6">
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-teal mt-2 shrink-0" /><span><strong>ViewModel:</strong> Central data engine polling hardware APIs and system files via Coroutines.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-teal mt-2 shrink-0" /><span><strong>State Management:</strong> Real-time background polling safely formatted into presentation-ready states via StateFlow.</span></li>
-      </ul>
-      <div className="flex flex-wrap gap-2 mb-2">
-        {["Kotlin", "Jetpack Compose", "Navigation Compose", "MVVM", "Coroutines & StateFlow", "System APIs"].map(t => (
-          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 backdrop-blur-md hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
-        ))}
-      </div>
-    </div>
-
-    <div>
-      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-        <Zap className="w-5 h-5 text-yellow-500" /> Future Improvements
-      </h4>
-      <ul className="space-y-3">
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Hardware Diagnostics Testing:</strong> Interactive modules to test screen touch accuracy, speakers, mic, and vibration.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Benchmark Metrics:</strong> Add CPU and GPU stress-testing capabilities.</span></li>
-        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Export Device Report:</strong> Ability to export the entire diagnostic report as a PDF.</span></li>
-      </ul>
-    </div>
-
-    <div className="bg-primary/5 dark:bg-primary/[0.04] backdrop-blur-xl p-6 rounded-2xl border border-primary/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.03)]">
-      <h4 className="text-xl font-semibold text-foreground mb-3 flex items-center gap-2">
-        <Smartphone className="w-5 h-5 text-primary" /> Get the App
-      </h4>
-      <p className="text-base text-muted-foreground mb-6">
-        Run instant diagnostic scans and monitor system metrics on your device. Download the pre-compiled APK directly to your phone, or view the implementation code on GitHub.
-      </p>
-      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-md mx-auto pt-2">
-        <a href={PROJECT_LINKS.phoneInfo.apk} target="_blank" rel="noreferrer" className="w-full sm:w-auto sm:flex-1 sm:max-w-[210px] flex justify-center">
-          <Button
-            size="lg"
-            className="relative overflow-hidden group/modalbtn rounded-full shadow-glow bg-primary hover:bg-primary/95 text-primary-foreground font-medium transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_6px_25px_rgba(59,130,246,0.4)] w-full max-w-[270px] sm:max-w-none h-11 px-5 text-sm"
-          >
-            <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover/modalbtn:translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out" />
-            <Download className="w-4 h-4 mr-2 transition-transform duration-200 group-hover/modalbtn:translate-y-0.5" /> Download APK
-          </Button>
-        </a>
-        <a href={PROJECT_LINKS.phoneInfo.github} target="_blank" rel="noreferrer" className="w-full sm:w-auto sm:flex-1 sm:max-w-[210px] flex justify-center">
-          <Button
-            size="lg"
-            variant="outline"
-            className="relative rounded-full border border-border/80 dark:border-white/15 bg-secondary/30 hover:bg-primary/10 text-foreground hover:text-primary hover:border-primary/50 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_0_18px_rgba(59,130,246,0.2)] group/modalcode font-medium w-full max-w-[270px] sm:max-w-none h-11 px-5 text-sm"
-          >
-            <Github className="w-4 h-4 mr-2 transition-transform duration-300 ease-out group-hover/modalcode:rotate-12 group-hover/modalcode:scale-110" /> View Source Code
           </Button>
         </a>
       </div>
@@ -2167,6 +1838,34 @@ function Projects() {
 
   const projects = [
     {
+      title: "ApplyTrack",
+      tag: "Career & Job Hunt Cache",
+      tagStyles: {
+        bg: "bg-blue-500/10 dark:bg-blue-500/15",
+        border: "border-blue-500/30",
+        text: "text-blue-700 dark:text-blue-400",
+        dot: "bg-blue-500 dark:bg-blue-400",
+      },
+      desc: "Offline-first career tracker with native Android and React+Vite web clients — local-first storage, background cloud sync, attachments, and an analytics dashboard.",
+      desktopDesc: "An offline-first career application tracking ecosystem featuring dual clients: a native Kotlin & Jetpack Compose Android app and a React 19 + Vite web companion. Employs local-first persistence with zero-latency Room DB reads, background cloud sync via WorkManager to Firebase Firestore, Supabase Storage for resume and letter attachments, and an interactive conversion pipeline analytics dashboard.",
+      recognition: {
+        prefix: "Open-source recognition: Selected for the",
+        linkText: "XERJ Corpus Hub",
+        linkUrl: "https://hub.xerj.org/contributors/mudasirunar",
+        suffix: "as a reference implementation for AI coding agents.",
+      },
+      tech: ["Kotlin", "Compose", "Supabase", "Firebase", "React", "Vite", "MVVM"],
+      gradient: "from-blue-500 to-teal",
+      githubLink: PROJECT_LINKS.applyTrack.github,
+      apkLink: PROJECT_LINKS.applyTrack.apk,
+      websiteLink: PROJECT_LINKS.applyTrack.website,
+      images: applyTrackImages,
+      longDesc: <ApplyTrackDesc />,
+      coverImage: atCover,
+      previewScreen: atDashboard1,
+      deviceType: "phone",
+    },
+    {
       title: "SmartLedger",
       tag: "Finance & AI Analytics",
       tagStyles: {
@@ -2185,91 +1884,6 @@ function Projects() {
       longDesc: <SmartLedgerDesc />,
       coverImage: slCover,
       previewScreen: slDashboard,
-      deviceType: "phone",
-    },
-    {
-      title: "ApplyTrack",
-      tag: "Career & Job Hunt Cache",
-      tagStyles: {
-        bg: "bg-blue-500/10 dark:bg-blue-500/15",
-        border: "border-blue-500/30",
-        text: "text-blue-700 dark:text-blue-400",
-        dot: "bg-blue-500 dark:bg-blue-400",
-      },
-      desc: "Offline-first career tracker with native Android and React+Vite web clients — local-first storage, background cloud sync, attachments, and an analytics dashboard.",
-      desktopDesc: "An offline-first career application tracking ecosystem featuring dual clients: a native Kotlin & Jetpack Compose Android app and a React 19 + Vite web companion. Employs local-first persistence with zero-latency Room DB reads, background cloud sync via WorkManager to Firebase Firestore, Supabase Storage for resume and letter attachments, and an interactive conversion pipeline analytics dashboard.",
-      tech: ["Kotlin", "Compose", "Supabase", "Firebase", "React", "Vite", "MVVM"],
-      gradient: "from-blue-500 to-teal",
-      githubLink: PROJECT_LINKS.applyTrack.github,
-      apkLink: PROJECT_LINKS.applyTrack.apk,
-      websiteLink: PROJECT_LINKS.applyTrack.website,
-      images: applyTrackImages,
-      longDesc: <ApplyTrackDesc />,
-      coverImage: atCover,
-      previewScreen: atDashboard1,
-      deviceType: "phone",
-    },
-    {
-      title: "Bento Grid App",
-      tag: "Dynamic Layouts",
-      tagStyles: {
-        bg: "bg-purple-500/10 dark:bg-purple-500/15",
-        border: "border-purple-500/30",
-        text: "text-purple-700 dark:text-purple-400",
-        dot: "bg-purple-500 dark:bg-purple-400",
-      },
-      desc: "Modern Android app for creating highly customizable, aesthetic visual collections using a dynamic Bento-style grid system.",
-      desktopDesc: "A modern Android application for curating aesthetic visual collections with a dynamic 4-column Bento grid system. Powered by an intelligent first-fit packing algorithm that auto-aligns Rectangular (Square, Tall, Wide, Small) and Clipped shapes to eliminate wasted space, featuring automated 800px image optimization, Room DB persistence, and an interactive full-screen pinch-to-zoom viewer.",
-      tech: ["Kotlin", "Compose", "Room DB", "MVVM", "Coil"],
-      gradient: "from-purple to-pink",
-      githubLink: PROJECT_LINKS.bentoGrid.github,
-      apkLink: PROJECT_LINKS.bentoGrid.apk,
-      images: bentoAppImages,
-      longDesc: <BentoAppDesc />,
-      coverImage: bgCover,
-      previewScreen: bgHome,
-      deviceType: "phone",
-    },
-    {
-      title: "AI Todo App",
-      tag: "Productivity",
-      tagStyles: {
-        bg: "bg-indigo-500/10 dark:bg-indigo-500/15",
-        border: "border-indigo-500/30",
-        text: "text-indigo-700 dark:text-indigo-400",
-        dot: "bg-indigo-500 dark:bg-indigo-400",
-      },
-      desc: "Task manager enhanced with AI-powered task rewriting and smart productivity assistance.",
-      desktopDesc: "A feature-rich productivity suite combining Jetpack Compose with the Groq API for context-aware task rewriting across Standard, Professional, and Casual styles. Features real-time multi-device cloud synchronization via Firebase Firestore, hands-free voice-to-text input, dynamic in-line search highlighting, visual progress indicators, and custom PDF preview and export.",
-      tech: ["Kotlin", "Compose", "Firebase", "MVVM", "Room DB", "Groq API"],
-      gradient: "from-purple to-teal",
-      githubLink: PROJECT_LINKS.todoApp.github,
-      apkLink: PROJECT_LINKS.todoApp.apk,
-      images: todoAppImages,
-      longDesc: <TodoAppDesc />,
-      coverImage: taCover,
-      previewScreen: taHome,
-      deviceType: "phone",
-    },
-    {
-      title: "PhoneInfo",
-      tag: "System Diagnostics",
-      tagStyles: {
-        bg: "bg-cyan-500/10 dark:bg-cyan-500/15",
-        border: "border-cyan-500/30",
-        text: "text-cyan-700 dark:text-cyan-400",
-        dot: "bg-cyan-500 dark:bg-cyan-400",
-      },
-      desc: "Comprehensive Android utility for real-time hardware diagnostics, sensor data, and system metrics.",
-      desktopDesc: "A professional-grade hardware and system diagnostics utility built with Jetpack Compose and Kotlin StateFlow. Delivers real-time monitoring of CPU core frequencies, thermal loads, RAM and VM heap allocation, battery health and charging metrics, display refresh rates, categorized app storage footprint analysis, and an integrated Speakeasy Wi-Fi speed test.",
-      tech: ["Kotlin", "Compose", "StateFlow", "Hardware APIs"],
-      gradient: "from-blue-600 to-indigo-800",
-      githubLink: PROJECT_LINKS.phoneInfo.github,
-      apkLink: PROJECT_LINKS.phoneInfo.apk,
-      images: phoneInfoImages,
-      longDesc: <PhoneInfoDesc />,
-      coverImage: piCover,
-      previewScreen: piHome,
       deviceType: "phone",
     },
     {
@@ -2485,6 +2099,25 @@ function Projects() {
                         <p className="mt-3 text-muted-foreground text-sm lg:text-[15px] leading-relaxed hidden lg:block">
                           {p.desktopDesc || p.desc}
                         </p>
+                        {p.recognition && (
+                          <div className="mt-3.5 flex items-start gap-2 rounded-xl border border-blue-500/20 bg-blue-500/[0.06] dark:bg-blue-500/10 px-3.5 py-2.5 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                            <Award className="w-4 h-4 text-blue-500 dark:text-blue-400 shrink-0 mt-0.5" />
+                            <span>
+                              {p.recognition.prefix}{" "}
+                              <a
+                                href={p.recognition.linkUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                onClick={() => logAnalyticsEvent("project_click", { project_title: p.title, link_type: "recognition" })}
+                                className="font-semibold text-blue-600 dark:text-blue-400 underline decoration-blue-500/40 underline-offset-2 hover:text-blue-500 dark:hover:text-blue-300 hover:decoration-blue-400 transition-colors inline-flex items-center gap-0.5"
+                              >
+                                {p.recognition.linkText}
+                                <ArrowUpRight className="w-3.5 h-3.5 inline" />
+                              </a>{" "}
+                              {p.recognition.suffix}
+                            </span>
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap gap-1.5 pt-1">
