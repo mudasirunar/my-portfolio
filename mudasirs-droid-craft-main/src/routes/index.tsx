@@ -132,6 +132,15 @@ export const Route = createFileRoute("/")({
                 {
                   "@type": "SoftwareApplication",
                   "position": 4,
+                  "name": "Shopping App",
+                  "operatingSystem": "Android, iOS",
+                  "applicationCategory": "ShoppingApplication",
+                  "description": "Cross-platform Flutter shopping application featuring a 50-product catalog, guest-to-authenticated Cloud Firestore synchronization, normalized order deduplication, UID-scoped security rules, and Vercel/Brevo OTP password resets.",
+                  "url": "https://github.com/mudasirunar/Shopping-App-Flutter",
+                },
+                {
+                  "@type": "SoftwareApplication",
+                  "position": 5,
                   "name": "Trading App",
                   "operatingSystem": "Android, iOS",
                   "applicationCategory": "FinanceApplication",
@@ -140,7 +149,7 @@ export const Route = createFileRoute("/")({
                 },
                 {
                   "@type": "SoftwareApplication",
-                  "position": 5,
+                  "position": 6,
                   "name": "PulseGrid",
                   "operatingSystem": "Android, iOS",
                   "applicationCategory": "UtilitiesApplication",
@@ -149,7 +158,7 @@ export const Route = createFileRoute("/")({
                 },
                 {
                   "@type": "SoftwareApplication",
-                  "position": 6,
+                  "position": 7,
                   "name": "AI Bill Optimizer (FYP)",
                   "operatingSystem": "Web, Python Backend",
                   "applicationCategory": "UtilitiesApplication",

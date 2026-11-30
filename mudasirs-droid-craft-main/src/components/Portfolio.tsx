@@ -169,6 +169,33 @@ const pulseGridImages = [
   pgProfile
 ];
 
+import shCover from "@/assets/shoppingapp/cover.webp";
+import shHome1 from "@/assets/shoppingapp/home_screen1.webp";
+import shHome2 from "@/assets/shoppingapp/home_screen2.webp";
+import shCatalog1 from "@/assets/shoppingapp/catalog_screen1.webp";
+import shCatalog2 from "@/assets/shoppingapp/catalog_screen2.webp";
+import shDetail from "@/assets/shoppingapp/product_detail_screen.webp";
+import shCart from "@/assets/shoppingapp/cart_screen.webp";
+import shCheckout from "@/assets/shoppingapp/checkout_screen.webp";
+import shOrderTracking from "@/assets/shoppingapp/order_tracking_screen.webp";
+import shWishlist from "@/assets/shoppingapp/wishlist_screen.webp";
+import shProfile1 from "@/assets/shoppingapp/profile_screen1.webp";
+import shProfile2 from "@/assets/shoppingapp/profile_screen2.webp";
+
+const shoppingAppImages = [
+  shHome1,
+  shHome2,
+  shCatalog1,
+  shCatalog2,
+  shDetail,
+  shCart,
+  shCheckout,
+  shOrderTracking,
+  shWishlist,
+  shProfile1,
+  shProfile2
+];
+
 const PROJECT_LINKS = {
   applyTrack: {
     github: "https://github.com/mudasirunar/ApplyTrack",
@@ -190,6 +217,10 @@ const PROJECT_LINKS = {
   pulseGrid: {
     github: "https://github.com/mudasirunar/pulsegrid",
     apk: "https://github.com/mudasirunar/pulsegrid/releases/latest",
+  },
+  shoppingApp: {
+    github: "https://github.com/mudasirunar/Shopping-App-Flutter",
+    apk: "https://github.com/mudasirunar/Shopping-App-Flutter/releases/latest",
   },
   billOptimizer: {
     github: "https://github.com/mudasirunar/bill-optimizer",
@@ -1801,6 +1832,124 @@ const PulseGridDesc = () => (
   </div>
 );
 
+const ShoppingAppDesc = () => (
+  <div className="space-y-8 text-sm text-muted-foreground pb-6">
+    <div>
+      <h3 className="text-3xl font-bold text-foreground mb-4">Shopping App — Cross-Platform Consumer Storefront &amp; Cloud Sync</h3>
+      <p className="text-base leading-relaxed">
+        Consumer shopping apps must deliver instant catalog browsing even for guest users while seamlessly preserving carts, wishlists, and orders once a shopper signs in. Shopping App combines a bundled 50-product storefront with <code>UserDataSyncService</code> guest-to-authenticated Cloud Firestore migration, offline-resilient order cancellation, and a Vercel/Brevo serverless OTP password reset pipeline.
+      </p>
+      <ul className="mt-3 space-y-2 text-sm list-none">
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Bundled 50-Item Catalog &amp; Discovery:</strong> Instant local JSON catalog across categories (Electronics, Fashion, Home &amp; Living, Books &amp; Stationery, Health &amp; Fitness, Beauty &amp; Grooming) with real-time search, category chips, price sorting, and adaptive responsive grids.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Guest-to-Auth Cloud Migration:</strong> <code>UserDataSyncService</code> listens to <code>FirebaseAuth.authStateChanges()</code> and coordinates <code>CartProvider</code>, <code>WishlistProvider</code>, <code>AddressProvider</code>, and <code>OrderProvider</code> to migrate local guest data into UID-scoped Firestore collections.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Order Deduplication &amp; Offline Cancellations:</strong> Normalizes order IDs across optimistic local inserts and Firestore snapshot streams to prevent duplicate rows, and persists cancelled order IDs locally while syncing via <code>SetOptions(merge: true)</code>.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Serverless OTP Password Reset:</strong> Vercel CommonJS endpoints (<code>send-reset-otp.js</code>, <code>verify-reset-otp.js</code>) protected by <code>x-app-security-token</code> enforce 60s cooldowns, 5-attempt ceilings, and 10-minute expiry using Brevo and <code>firebase-admin</code>.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Verified Test Suite:</strong> Backed by 14 unit and widget test files (~66 test cases) validating cart math, integer-paisa currency formatting, phone validation, catalog JSON integrity, wishlist, addresses, and responsive grids.</span></li>
+      </ul>
+    </div>
+
+    <div className="bg-card/30 dark:bg-card/15 backdrop-blur-xl p-6 rounded-2xl border border-border/50 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]">
+      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Sparkles className="w-5 h-5 text-primary" /> Key Features
+      </h4>
+      <div className="space-y-4">
+        <div>
+          <strong className="text-foreground">Storefront, Cart &amp; Discovery</strong>
+          <ul className="mt-2 space-y-2 ml-1 text-sm list-none">
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Adaptive Product Grid &amp; Curated Collections:</strong> Dynamically adjusts grid density and expands single-item rows into full-width cards alongside curated collection views.</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Partitioned Persistent Cart &amp; Wishlist:</strong> Isolates local cart/wishlist storage per user (<code>cart_&lt;uid&gt;</code> vs. <code>cart_guest</code>), enforces quantity clamping, and syncs to Firestore on login.</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Cross-Platform Navigation UI:</strong> Pairs native iOS SwiftUI tab bar styling with custom Android navigation and frosted-glass app bars.</span></li>
+          </ul>
+        </div>
+        <div>
+          <strong className="text-foreground">Checkout, Addresses &amp; Order Tracking</strong>
+          <ul className="mt-2 space-y-2 ml-1 text-sm list-none">
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Multi-Address Book:</strong> Dedicated address management screen supporting up to 5 saved addresses with default selection and 11-digit Pakistani mobile validation (<code>03XXXXXXXXX</code>).</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>COD Checkout &amp; Active Orders Carousel:</strong> Integer-paisa subtotal/delivery/total calculation (<code>subtotalPaisa</code>, <code>deliveryPaisa</code>, <code>totalPaisa</code>), live order tracking, and an active orders carousel on the account screen.</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Hardened Auth &amp; Cancellation UX:</strong> Auth forms enforce loading guards, back-navigation cancellation, and keystroke-only error clearing; orders support self-cancellation while strictly blocking hard deletes (<code>delete: if false</code>).</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Database className="w-5 h-5 text-purple" /> Architecture &amp; Technical Highlights
+      </h4>
+      <p className="mb-4 text-base">Layered Flutter <code>Provider</code> architecture (<code>models/</code>, <code>providers/</code>, <code>services/</code>, <code>views/</code>, <code>widgets/</code>) paired with UID-scoped Cloud Firestore rules and a Vercel serverless auth backend:</p>
+      <ul className="space-y-3">
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>Synchronized Provider Graph:</strong> Coordinates 7 providers via <code>UserDataSyncService</code> using <code>addPostFrameCallback</code> to safely sync auth transitions without build-phase <code>notifyListeners()</code> violations.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>UID-Scoped Security Rules (<code>firestore.rules</code>):</strong> Isolates <code>users/&#123;userId&#125;</code> subcollections (<code>addresses/</code>, <code>cart/</code>, <code>wishlist/</code>, <code>orders/</code>), validates integer-paisa fields on order creation, blocks order deletion, and denies all client access to <code>_auth_resets/&#123;email&#125;</code>.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>Serverless OTP Backend (<code>backend/</code>):</strong> CommonJS Vercel functions using <code>firebase-admin</code> (v12), <code>@getbrevo/brevo</code> (v2), and shared-secret header verification (<code>lib/security.js</code>).</span></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Layers className="w-5 h-5 text-teal" /> Tech Stack
+      </h4>
+      <div className="flex flex-wrap gap-2 mb-2">
+        {[
+          "Flutter",
+          "Dart 3",
+          "Provider",
+          "Firebase Auth",
+          "Cloud Firestore",
+          "SharedPreferences",
+          "Node.js",
+          "Vercel Serverless",
+          "Firebase Admin SDK",
+          "Brevo API",
+          "http",
+          "intl",
+        ].map((t) => (
+          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 backdrop-blur-md hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Zap className="w-5 h-5 text-yellow-500" /> Future Improvements
+      </h4>
+      <ul className="space-y-3">
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Remote Cloud Catalog &amp; Admin Sync:</strong> Migrate the bundled 50-item JSON catalog to live Cloud Firestore collections with real-time stock quantities.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Online Payment Gateway:</strong> Add card and mobile-wallet checkout alongside the current Cash-on-Delivery flow.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Push Order Updates (FCM):</strong> Integrate Firebase Cloud Messaging to notify shoppers when order status updates occur.</span></li>
+      </ul>
+    </div>
+
+    <div className="bg-primary/5 dark:bg-primary/[0.04] backdrop-blur-xl p-6 rounded-2xl border border-primary/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.03)]">
+      <h4 className="text-xl font-semibold text-foreground mb-3 flex items-center gap-2">
+        <Smartphone className="w-5 h-5 text-primary" /> Get the App
+      </h4>
+      <p className="text-base text-muted-foreground mb-6">
+        Download the Android APK or browse the GitHub repository to explore the guest-to-account Firestore sync service, order deduplication logic, and Vercel/Brevo OTP backend.
+      </p>
+      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-md mx-auto pt-2">
+        <a href={PROJECT_LINKS.shoppingApp.apk} target="_blank" rel="noreferrer" className="w-full sm:w-auto sm:flex-1 sm:max-w-[210px] flex justify-center">
+          <Button
+            size="lg"
+            className="relative overflow-hidden group/modalbtn rounded-full shadow-glow bg-primary hover:bg-primary/95 text-primary-foreground font-medium transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_6px_25px_rgba(59,130,246,0.4)] w-full max-w-[270px] sm:max-w-none h-11 px-5 text-sm"
+          >
+            <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover/modalbtn:translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out" />
+            <Download className="w-4 h-4 mr-2 transition-transform duration-200 group-hover/modalbtn:translate-y-0.5" /> Download APK
+          </Button>
+        </a>
+        <a href={PROJECT_LINKS.shoppingApp.github} target="_blank" rel="noreferrer" className="w-full sm:w-auto sm:flex-1 sm:max-w-[210px] flex justify-center">
+          <Button
+            size="lg"
+            variant="outline"
+            className="relative rounded-full border border-border/80 dark:border-white/15 bg-secondary/30 hover:bg-primary/10 text-foreground hover:text-primary hover:border-primary/50 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_0_18px_rgba(59,130,246,0.2)] group/modalcode font-medium w-full max-w-[270px] sm:max-w-none h-11 px-5 text-sm"
+          >
+            <Github className="w-4 h-4 mr-2 transition-transform duration-300 ease-out group-hover/modalcode:rotate-12 group-hover/modalcode:scale-110" /> View Source Code
+          </Button>
+        </a>
+      </div>
+    </div>
+  </div>
+);
+
 const AiBillOptimizerDesc = () => (
   <div className="space-y-8 text-sm text-muted-foreground pb-6">
     <div>
@@ -2349,6 +2498,28 @@ function Projects() {
       longDesc: <HealthcareAppDesc />,
       coverImage: hcCover,
       previewScreen: hcHome,
+      deviceType: "phone",
+    },
+    {
+      title: "Shopping App",
+      tag: "Mobile Commerce & Sync",
+      tagStyles: {
+        bg: "bg-[#1B3750]/10 dark:bg-[#6B93B8]/15",
+        border: "border-[#1B3750]/30 dark:border-[#6B93B8]/35",
+        text: "text-[#1B3750] dark:text-[#93B8D8]",
+        dot: "bg-[#1B3750] dark:bg-[#93B8D8]",
+        titleHover: "hover:text-[#1B3750] dark:hover:text-[#93B8D8]",
+      },
+      desc: "Cross-platform Flutter shopping app with a bundled 50-product catalog, guest-to-account Firestore sync, order deduplication, offline-resilient cancellations, and Vercel/Brevo OTP password resets.",
+      desktopDesc: "A consumer Flutter shopping application built with Provider, Cloud Firestore, SharedPreferences, and Vercel Serverless Functions. Delivers a 50-item catalog with responsive grids, multi-address checkout with Pakistani phone validation, automatic guest-to-authenticated order migration, normalized order-ID deduplication, UID-scoped Firestore security rules, and 14 automated unit and widget test suites.",
+      tech: ["Flutter", "Provider", "Firestore", "Firebase Auth", "Vercel", "Brevo"],
+      gradient: "from-[#1B3750] to-[#334E68]",
+      githubLink: PROJECT_LINKS.shoppingApp.github,
+      apkLink: PROJECT_LINKS.shoppingApp.apk,
+      images: shoppingAppImages,
+      longDesc: <ShoppingAppDesc />,
+      coverImage: shCover,
+      previewScreen: shHome1,
       deviceType: "phone",
     },
     {
