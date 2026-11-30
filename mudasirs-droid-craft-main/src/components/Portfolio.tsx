@@ -152,6 +152,23 @@ const tradingAppImages = [
   trSettings
 ];
 
+import pgCover from "@/assets/pulsegridapp/cover.webp";
+import pgHome from "@/assets/pulsegridapp/home_screen.webp";
+import pgDetail1 from "@/assets/pulsegridapp/incident_detail_screen1.webp";
+import pgDetail2 from "@/assets/pulsegridapp/incident_detail_screen2.webp";
+import pgReport from "@/assets/pulsegridapp/report_incident_screen.webp";
+import pgResource from "@/assets/pulsegridapp/resource_log.webp";
+import pgProfile from "@/assets/pulsegridapp/profile_screen.webp";
+
+const pulseGridImages = [
+  pgHome,
+  pgDetail1,
+  pgDetail2,
+  pgReport,
+  pgResource,
+  pgProfile
+];
+
 const PROJECT_LINKS = {
   applyTrack: {
     github: "https://github.com/mudasirunar/ApplyTrack",
@@ -169,6 +186,10 @@ const PROJECT_LINKS = {
   tradingApp: {
     github: "https://github.com/mudasirunar/trading-app-flutter",
     apk: "https://github.com/mudasirunar/trading-app-flutter/releases/latest",
+  },
+  pulseGrid: {
+    github: "https://github.com/mudasirunar/pulsegrid",
+    apk: "https://github.com/mudasirunar/pulsegrid/releases/latest",
   },
   billOptimizer: {
     github: "https://github.com/mudasirunar/bill-optimizer",
@@ -1259,7 +1280,7 @@ const SmartLedgerDesc = () => (
 const ApplyTrackDesc = () => (
   <div className="space-y-8 text-sm text-muted-foreground pb-6">
     <div>
-      <h3 className="text-3xl font-bold text-foreground mb-3">ApplyTrack — Job Application Tracker</h3>
+      <h3 className="text-3xl font-bold text-foreground mb-3">ApplyTrack — Open Source Job Tracker</h3>
       <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-blue-500/25 bg-blue-500/[0.07] dark:bg-blue-500/10 px-4 py-3 text-sm text-muted-foreground leading-relaxed">
         <Award className="w-4 h-4 text-blue-500 dark:text-blue-400 shrink-0 mt-0.5" />
         <span>
@@ -1648,6 +1669,125 @@ const TradingAppDesc = () => (
           </Button>
         </a>
         <a href={PROJECT_LINKS.tradingApp.github} target="_blank" rel="noreferrer" className="w-full sm:w-auto sm:flex-1 sm:max-w-[210px] flex justify-center">
+          <Button
+            size="lg"
+            variant="outline"
+            className="relative rounded-full border border-border/80 dark:border-white/15 bg-secondary/30 hover:bg-primary/10 text-foreground hover:text-primary hover:border-primary/50 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_0_18px_rgba(59,130,246,0.2)] group/modalcode font-medium w-full max-w-[270px] sm:max-w-none h-11 px-5 text-sm"
+          >
+            <Github className="w-4 h-4 mr-2 transition-transform duration-300 ease-out group-hover/modalcode:rotate-12 group-hover/modalcode:scale-110" /> View Source Code
+          </Button>
+        </a>
+      </div>
+    </div>
+  </div>
+);
+
+const PulseGridDesc = () => (
+  <div className="space-y-8 text-sm text-muted-foreground pb-6">
+    <div>
+      <h3 className="text-3xl font-bold text-foreground mb-4">PulseGrid — Offline-First Emergency Incident Coordination Platform</h3>
+      <p className="text-base leading-relaxed">
+        Emergency response teams frequently operate in low-connectivity or zero-signal field zones where cloud-only trackers break down. PulseGrid provides an offline-first incident reporting, responder dispatch, and field resource coordination platform backed by a relational SQLite single source of truth and transactional Cloud Firestore synchronization.
+      </p>
+      <ul className="mt-3 space-y-2 text-sm list-none">
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Relational SQLite SSOT:</strong> Persists incidents, assignments, resource logs, activity events, and sync operations across 5 normalized tables (<code>PRAGMA foreign_keys = ON</code>, 7 indexes) with reactive <code>onTableChanged</code> UI streams.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Resilient Sync Queue:</strong> Prioritizes <code>PENDING</code> operations ahead of <code>FAILED</code> ones to avoid head-of-line blocking, enforces a concurrency guard, and applies capped exponential backoff (<code>min(2^(retry-1), 60s)</code>).</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Transactional Conflict Resolution:</strong> Resolves concurrent offline edits inside Firestore <code>runTransaction</code> using <code>deleted_incidents/&#123;id&#125;</code> Delete-Always-Wins tombstones and UTC Last-Write-Wins with optimistic <code>version</code> tie-breaking.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Formal RBAC &amp; Lifecycle State Machine:</strong> Enforces sequential transitions (<code>New → Assigned → In Progress → Resolved → Closed</code>) with Coordinator-only reopen and strict Responder handoff permissions.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Verified SQLite Test Suite:</strong> Covered by 33 unit and widget test files (~161 test cases) running against in-memory SQLite via <code>sqflite_common_ffi</code>.</span></li>
+      </ul>
+    </div>
+
+    <div className="bg-card/30 dark:bg-card/15 backdrop-blur-xl p-6 rounded-2xl border border-border/50 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]">
+      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Sparkles className="w-5 h-5 text-primary" /> Key Features
+      </h4>
+      <div className="space-y-4">
+        <div>
+          <strong className="text-foreground">Offline-First Incident &amp; Sync Engine</strong>
+          <ul className="mt-2 space-y-2 ml-1 text-sm list-none">
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Zero-Connectivity Operation:</strong> Full create, edit, assignment, and resource logging offline with automatic background reconciliation once connectivity resumes (<code>connectivity_plus</code>).</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Scoped Real-Time Listeners:</strong> Combines global Firestore <code>snapshots()</code> with <code>ScopedIncidentSubscription</code> per incident detail screen plus live <code>/users</code> profile/stats sync.</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Cross-Device Photo Sync (<code>PhotoFileResolver</code>):</strong> Survives iOS sandbox container UUID changes, Base64-encodes photos capped at <code>750,000</code> chars under Firestore&apos;s 1 MiB limit, and deduplicates remote downloads.</span></li>
+          </ul>
+        </div>
+        <div>
+          <strong className="text-foreground">Dispatch Governance &amp; Field Tools</strong>
+          <ul className="mt-2 space-y-2 ml-1 text-sm list-none">
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Role-Based Access Control:</strong> Distinct permissions for <strong>Coordinators</strong> (full dispatch, reassignment, close/reopen), <strong>Responders</strong> (report &amp; update assigned incidents), and <strong>Viewers</strong> (read-only dashboard).</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>Resource Logging &amp; Audit Trail:</strong> Tracks supplies (<code>Water</code>, <code>First Aid Kits</code>, <code>Oxygen</code>, <code>Blankets</code>, <code>Fuel</code>, custom items) with per-incident aggregation and immutable <code>activity_events</code> logs.</span></li>
+            <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> <span><strong>GPS &amp; Tactical UI:</strong> Integrates GPS capture + reverse geocoding (<code>geolocator</code>, <code>geocoding</code>), pan/zoom <code>AppImageViewer</code>, and a custom <code>SpringSimulation</code> <code>FloatingIslandNavBar</code>.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Database className="w-5 h-5 text-purple" /> Architecture &amp; Technical Highlights
+      </h4>
+      <p className="mb-4 text-base">Feature-first Clean Architecture (<code>features/&#123;auth,dashboard,incidents,profile,resources,sync&#125;</code>) with <code>flutter_bloc</code>, <code>get_it</code> dependency injection, and local-SSOT SQLite persistence:</p>
+      <ul className="space-y-3">
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>State Management &amp; DI:</strong> Separates business state across <code>AuthBloc</code>, <code>IncidentBloc</code>, <code>SyncBloc</code>, <code>ResourceCubit</code>, <code>ThemeCubit</code>, and <code>AppPreferencesCubit</code>, wired via <code>injection_container.dart</code>.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>Domain State Machine &amp; Tombstones:</strong> <code>IncidentStateMachine</code> validates every status transition and increments optimistic <code>version + 1</code>, while <code>FirestoreRemoteDataSourceImpl</code> enforces <code>IncidentRemotelyDeletedException</code> via delete tombstones.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-purple mt-2 shrink-0" /><span><strong>Automated Verification &amp; Rules:</strong> Backed by <code>firestore.rules</code> (authenticated coordination + owner-scoped <code>/users/&#123;userId&#125;</code> writes) and 33 test files (<code>app_database_test.dart</code>, <code>sync_engine_test.dart</code>, <code>sync_queue_manager_test.dart</code>, <code>incident_state_machine_test.dart</code>, <code>incident_permissions_test.dart</code>).</span></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Layers className="w-5 h-5 text-teal" /> Tech Stack
+      </h4>
+      <div className="flex flex-wrap gap-2 mb-2">
+        {[
+          "Flutter",
+          "Dart 3",
+          "flutter_bloc",
+          "Equatable",
+          "GetIt",
+          "SQLite (sqflite)",
+          "Firebase Auth",
+          "Cloud Firestore",
+          "connectivity_plus",
+          "geolocator",
+          "geocoding",
+          "image_picker",
+          "sqflite_common_ffi",
+        ].map((t) => (
+          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 backdrop-blur-md hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <h4 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+        <Zap className="w-5 h-5 text-yellow-500" /> Future Improvements
+      </h4>
+      <ul className="space-y-3">
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Interactive Incident Map View:</strong> Plot active incidents and responder coordinates on a live clustered map with severity pins and geofenced dispatch zones.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Push Dispatch Alerts (FCM):</strong> Add Cloud Functions triggers to send immediate push notifications to responders upon assignment or severity escalation.</span></li>
+        <li className="flex gap-3"><div className="w-1.5 h-1.5 rounded-full bg-yellow-500 mt-2 shrink-0" /><span><strong>Cloud Storage Media Offloading:</strong> Migrate field photo syncing from Base64 Firestore payloads to Firebase Cloud Storage with resumable uploads for high-resolution imagery.</span></li>
+      </ul>
+    </div>
+
+    <div className="bg-primary/5 dark:bg-primary/[0.04] backdrop-blur-xl p-6 rounded-2xl border border-primary/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.03)]">
+      <h4 className="text-xl font-semibold text-foreground mb-3 flex items-center gap-2">
+        <Smartphone className="w-5 h-5 text-primary" /> Get the App
+      </h4>
+      <p className="text-base text-muted-foreground mb-6">
+        Download the Android APK or inspect the GitHub repository to explore the offline-first SQLite sync engine, transactional conflict resolution, and 33 automated test suites.
+      </p>
+      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-md mx-auto pt-2">
+        <a href={PROJECT_LINKS.pulseGrid.apk} target="_blank" rel="noreferrer" className="w-full sm:w-auto sm:flex-1 sm:max-w-[210px] flex justify-center">
+          <Button
+            size="lg"
+            className="relative overflow-hidden group/modalbtn rounded-full shadow-glow bg-primary hover:bg-primary/95 text-primary-foreground font-medium transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_6px_25px_rgba(59,130,246,0.4)] w-full max-w-[270px] sm:max-w-none h-11 px-5 text-sm"
+          >
+            <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover/modalbtn:translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out" />
+            <Download className="w-4 h-4 mr-2 transition-transform duration-200 group-hover/modalbtn:translate-y-0.5" /> Download APK
+          </Button>
+        </a>
+        <a href={PROJECT_LINKS.pulseGrid.github} target="_blank" rel="noreferrer" className="w-full sm:w-auto sm:flex-1 sm:max-w-[210px] flex justify-center">
           <Button
             size="lg"
             variant="outline"
@@ -2231,6 +2371,28 @@ function Projects() {
       longDesc: <TradingAppDesc />,
       coverImage: trCover,
       previewScreen: trDetail1,
+      deviceType: "phone",
+    },
+    {
+      title: "PulseGrid",
+      tag: "Offline-First & Field Ops",
+      tagStyles: {
+        bg: "bg-[#CA8A04]/10 dark:bg-[#CA8A04]/20",
+        border: "border-[#CA8A04]/30 dark:border-[#EAB308]/35",
+        text: "text-[#A16207] dark:text-[#FACC15]",
+        dot: "bg-[#CA8A04] dark:bg-[#FACC15]",
+        titleHover: "hover:text-[#CA8A04] dark:hover:text-[#FACC15]",
+      },
+      desc: "Offline-first Flutter emergency incident coordination app with a relational SQLite store, bi-directional Firestore sync, conflict tombstones, GPS geocoding, and role-based responder dispatch.",
+      desktopDesc: "An offline-first Flutter coordination platform architected with Feature-First Clean Architecture, BLoC/Cubit, GetIt, and a 5-table SQLite single source of truth. Synchronizes field incidents, GPS-tagged photos, and resource logs with Cloud Firestore using exponential backoff, Delete-Always-Wins tombstones, Last-Write-Wins tie-breaking, and a formal RBAC state machine verified by 33 test suites.",
+      tech: ["Flutter", "BLoC", "GetIt", "SQLite", "Firestore", "Offline-First"],
+      gradient: "from-[#CA8A04] to-[#374134]",
+      githubLink: PROJECT_LINKS.pulseGrid.github,
+      apkLink: PROJECT_LINKS.pulseGrid.apk,
+      images: pulseGridImages,
+      longDesc: <PulseGridDesc />,
+      coverImage: pgCover,
+      previewScreen: pgHome,
       deviceType: "phone",
     },
     {

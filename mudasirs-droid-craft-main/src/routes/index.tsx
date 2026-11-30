@@ -141,6 +141,15 @@ export const Route = createFileRoute("/")({
                 {
                   "@type": "SoftwareApplication",
                   "position": 5,
+                  "name": "PulseGrid",
+                  "operatingSystem": "Android, iOS",
+                  "applicationCategory": "UtilitiesApplication",
+                  "description": "Offline-first Flutter emergency incident coordination app built with BLoC, GetIt, SQLite SSOT, bi-directional Cloud Firestore sync, tombstone conflict resolution, and GPS reverse geocoding.",
+                  "url": "https://github.com/mudasirunar/pulsegrid",
+                },
+                {
+                  "@type": "SoftwareApplication",
+                  "position": 6,
                   "name": "AI Bill Optimizer (FYP)",
                   "operatingSystem": "Web, Python Backend",
                   "applicationCategory": "UtilitiesApplication",
