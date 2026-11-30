@@ -118,7 +118,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='light'){document.documentElement.classList.remove('dark');}else if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('theme');var r=document.documentElement;if(t==='light'){r.classList.remove('dark');r.style.colorScheme='light';}else if(t==='dark'){r.classList.add('dark');r.style.colorScheme='dark';}else{r.style.colorScheme=r.classList.contains('dark')?'dark':'light';}}catch(e){}})();`,
           }}
         />
         <HeadContent />

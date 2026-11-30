@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import profileImg from "@/assets/profile.webp";
 import { generateAndDownloadResume } from "@/lib/generateResume";
 import { logAnalyticsEvent } from "@/lib/firebase";
-import { AmbientBackground } from "@/components/AmbientBackground";
+import { SiteBackground } from "@/components/SiteBackground";
 
 import anasLogo from "@/assets/exp-edu-cert-logos/anas_tech_logo.webp";
 import gitxolLogo from "@/assets/exp-edu-cert-logos/gitxol_logo.webp";
@@ -293,27 +293,48 @@ function Navbar() {
     return true;
   });
 
+  const applyThemeMeta = (dark: boolean) => {
+    const root = document.documentElement;
+    root.style.colorScheme = dark ? "dark" : "light";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute("content", dark ? "#090C12" : "#F8FAFC");
+    }
+  };
+
   useEffect(() => {
     const saved = localStorage.getItem("theme");
     if (saved === "light") {
       setIsDark(false);
       document.documentElement.classList.remove("dark");
+      applyThemeMeta(false);
     } else if (saved === "dark") {
       setIsDark(true);
       document.documentElement.classList.add("dark");
+      applyThemeMeta(true);
+    } else {
+      applyThemeMeta(document.documentElement.classList.contains("dark"));
     }
   }, []);
 
   const toggleTheme = () => {
     const nextDark = !isDark;
+    const root = document.documentElement;
+    root.classList.add("theme-switching");
     setIsDark(nextDark);
     if (nextDark) {
-      document.documentElement.classList.add("dark");
+      root.classList.add("dark");
       localStorage.setItem("theme", "dark");
     } else {
-      document.documentElement.classList.remove("dark");
+      root.classList.remove("dark");
       localStorage.setItem("theme", "light");
     }
+    applyThemeMeta(nextDark);
+    // Force immediate synchronous style flush, then re-enable hover transitions on next frame
+    void window.getComputedStyle(root).opacity;
+    requestAnimationFrame(() => {
+      root.classList.remove("theme-switching");
+    });
   };
 
   useEffect(() => {
@@ -343,7 +364,7 @@ function Navbar() {
   return (
     <>
       <header className="fixed top-0 inset-x-0 z-50 px-4 pt-4">
-        <nav className="mx-auto max-w-6xl bg-card/60 border border-border rounded-full px-5 py-3 flex items-center justify-between shadow-sm">
+        <nav className="mx-auto max-w-6xl bg-card/40 backdrop-blur-xl border border-border rounded-full px-5 py-3 flex items-center justify-between shadow-sm">
           <a href="#home" className="font-display font-bold text-lg tracking-tight text-foreground">
             Mudasir.tech
           </a>
@@ -467,10 +488,6 @@ function Hero() {
 
   return (
     <section id="home" className="relative min-h-[92vh] flex items-center pt-28 sm:pt-32 pb-16 sm:pb-20 overflow-hidden">
-      {/* Ambient Animated Gradient Blobs */}
-      <div className="blob bg-primary w-[520px] h-[520px] -top-20 -left-20 animate-blob" />
-      <div className="blob bg-purple w-[420px] h-[420px] top-40 -right-10 animate-blob" style={{ animationDelay: "3s" }} />
-      <div className="blob bg-teal w-[380px] h-[380px] bottom-0 left-1/3 animate-blob" style={{ animationDelay: "6s" }} />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 grid md:grid-cols-2 gap-10 lg:gap-14 items-center">
         {/* Left Column: Headline, Bio, CTAs, Stack */}
@@ -665,7 +682,7 @@ function About() {
               {stats.map((s) => (
                 <Card
                   key={s.label}
-                  className="p-4 sm:p-5 rounded-2xl border border-border/70 bg-card/60 shadow-sm hover:shadow-card hover:-translate-y-1 transition-all duration-200 cursor-default group"
+                  className="p-4 sm:p-5 rounded-2xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 shadow-sm hover:shadow-card hover:-translate-y-1 transition-all duration-200 cursor-default group"
                 >
                   <div className="flex items-center justify-between mb-1.5">
                     <s.icon className={`w-4 h-4 ${s.color} opacity-80 group-hover:scale-110 group-hover:opacity-100 transition-all`} />
@@ -678,7 +695,7 @@ function About() {
 
             {/* Location & Availability Badge */}
             <motion.div variants={fadeUp} className="pt-1">
-              <Card className="p-4 sm:p-5 rounded-2xl border border-border/70 bg-card/60 shadow-sm hover:shadow-card hover:-translate-y-0.5 transition-all flex items-center gap-3.5">
+              <Card className="p-4 sm:p-5 rounded-2xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 shadow-sm hover:shadow-card hover:-translate-y-0.5 transition-all flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-xl bg-teal/10 flex items-center justify-center shrink-0">
                   <MapPin className="w-5 h-5 text-teal" />
                 </div>
@@ -701,7 +718,7 @@ function About() {
           {/* Right Column: Experience & Credentials Quick Previews */}
           <motion.div initial="hidden" whileInView="show" viewport={{ once: true }} variants={stagger} className="lg:col-span-2 space-y-3.5">
             <motion.div variants={fadeUp}>
-              <Card className="p-5 rounded-2xl border border-border/70 bg-card/60 shadow-sm hover:shadow-card hover:-translate-y-1 transition-all duration-200 group">
+              <Card className="p-5 rounded-2xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 shadow-sm hover:shadow-card hover:-translate-y-1 transition-all duration-200 group">
                 <div className="flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl bg-white p-2 flex items-center justify-center shrink-0 shadow-sm border border-border/40 overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/30 transition-all">
                     <img src={anasLogo} alt="ANAS Technologies" className="w-full h-full object-contain" />
@@ -722,7 +739,7 @@ function About() {
             </motion.div>
 
             <motion.div variants={fadeUp}>
-              <Card className="p-5 rounded-2xl border border-border/70 bg-card/60 shadow-sm hover:shadow-card hover:-translate-y-1 transition-all duration-200 group">
+              <Card className="p-5 rounded-2xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 shadow-sm hover:shadow-card hover:-translate-y-1 transition-all duration-200 group">
                 <div className="flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl bg-white p-2 flex items-center justify-center shrink-0 shadow-sm border border-border/40 overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/30 transition-all">
                     <img src={gitxolLogo} alt="GitXol" className="w-full h-full object-contain" />
@@ -749,7 +766,7 @@ function About() {
                 rel="noopener noreferrer"
                 className="block group"
               >
-                <Card className="p-5 rounded-2xl border border-border/70 bg-card/60 shadow-sm hover:shadow-card hover:-translate-y-1 transition-all duration-200">
+                <Card className="p-5 rounded-2xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 shadow-sm hover:shadow-card hover:-translate-y-1 transition-all duration-200">
                   <div className="flex items-start gap-4">
                     <div className="w-12 h-12 rounded-xl bg-white p-2 flex items-center justify-center shrink-0 shadow-sm border border-border/40 overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/30 transition-all">
                       <img src={ibmLogo} alt="IBM" className="w-full h-full object-contain" />
@@ -772,7 +789,7 @@ function About() {
             </motion.div>
 
             <motion.div variants={fadeUp}>
-              <Card className="p-5 rounded-2xl border border-border/70 bg-card/60 shadow-sm hover:shadow-card hover:-translate-y-1 transition-all duration-200 group">
+              <Card className="p-5 rounded-2xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 shadow-sm hover:shadow-card hover:-translate-y-1 transition-all duration-200 group">
                 <div className="flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl bg-white p-2 flex items-center justify-center shrink-0 shadow-sm border border-border/40 overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/30 transition-all">
                     <img src={ssuetLogo} alt="SSUET" className="w-full h-full object-contain" />
@@ -800,6 +817,20 @@ function About() {
 
 function Skills() {
   const [activeTab, setActiveTab] = useState<"android" | "crossplatform" | "web" | "cloud-ai">("android");
+  const tabsScrollRef = useRef<HTMLDivElement | null>(null);
+
+  const handleTabClick = (
+    id: "android" | "crossplatform" | "web" | "cloud-ai",
+    btn: HTMLButtonElement
+  ) => {
+    setActiveTab(id);
+    const container = tabsScrollRef.current;
+    if (!container) return;
+    const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+    if (maxScroll <= 0) return;
+    const targetLeft = Math.max(0, Math.min(btn.offsetLeft - 10, maxScroll));
+    container.scrollTo({ left: targetLeft, behavior: "smooth" });
+  };
 
   const departments = [
     {
@@ -959,7 +990,7 @@ function Skills() {
   const currentDept = departments.find((d) => d.id === activeTab) || departments[0];
 
   return (
-    <section id="skills" className="relative py-20 sm:py-24 px-4 sm:px-6 bg-soft-gradient">
+    <section id="skills" className="relative py-20 sm:py-24 px-4 sm:px-6">
       <div className="max-w-6xl mx-auto">
         <SectionHeader
           eyebrow="Technical Stack"
@@ -968,13 +999,16 @@ function Skills() {
         />
 
         {/* Recruiter-Friendly Department Tabs */}
-        <div className="flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 px-2.5 sm:px-3 rounded-2xl sm:rounded-full bg-card/80 backdrop-blur-xl border border-border/70 max-w-fit mx-auto mb-6 sm:mb-8 overflow-x-auto no-scrollbar shadow-xs">
+        <div
+          ref={tabsScrollRef}
+          className="relative flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 px-2.5 sm:px-3 rounded-2xl sm:rounded-full bg-card/60 dark:bg-card/55 border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] max-w-full sm:max-w-fit mx-auto mb-6 sm:mb-8 overflow-x-auto no-scrollbar shadow-xs"
+        >
           {departments.map((dept) => {
             const isActive = activeTab === dept.id;
             return (
               <button
                 key={dept.id}
-                onClick={() => setActiveTab(dept.id)}
+                onClick={(e) => handleTabClick(dept.id, e.currentTarget)}
                 className={`relative flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-full text-xs sm:text-sm font-medium transition-all duration-200 shrink-0 select-none cursor-pointer ${
                   isActive
                     ? "text-primary-foreground font-semibold"
@@ -996,7 +1030,7 @@ function Skills() {
         </div>
 
         {/* Active Department Header Banner */}
-        <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl border border-border/70 bg-card/40 backdrop-blur-md mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 mb-6">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
               <currentDept.icon className="w-4 h-4" />
@@ -1028,7 +1062,7 @@ function Skills() {
             {currentDept.cards.map((card, i) => (
               <Card
                 key={card.title}
-                className="p-6 sm:p-7 rounded-3xl border border-border/70 bg-card/60 backdrop-blur-xl shadow-sm hover:shadow-card hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group"
+                className="p-6 sm:p-7 rounded-3xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 shadow-sm hover:shadow-card hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-3">
@@ -1077,7 +1111,7 @@ function Skills() {
           transition={{ duration: 0.5, delay: 0.15 }}
           className="mt-8"
         >
-          <Card className="p-6 sm:p-7 rounded-3xl border border-border/70 bg-card/60 backdrop-blur-xl shadow-sm">
+          <Card className="p-6 sm:p-7 rounded-3xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-border/40">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-primary" />
@@ -1187,7 +1221,7 @@ function Services() {
         >
           {services.map((s) => (
             <motion.div key={s.title} variants={fadeUp} className="h-full">
-              <Card className="group relative p-6 sm:p-7 rounded-3xl border border-border/70 bg-card/60 backdrop-blur-xl hover:border-primary/40 hover:-translate-y-1.5 transition-all duration-300 h-full flex flex-col justify-between shadow-sm hover:shadow-card overflow-hidden">
+              <Card className="group relative p-6 sm:p-7 rounded-3xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 hover:border-primary/40 hover:-translate-y-1.5 transition-all duration-300 h-full flex flex-col justify-between shadow-sm hover:shadow-card overflow-hidden">
                 <div>
                   <div className="flex items-center justify-between mb-5">
                     <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground group-hover:shadow-[0_0_20px_rgba(59,130,246,0.35)] transition-all duration-300">
@@ -2570,11 +2604,15 @@ function ProjectModal({
 function ProjectSpotlightCard({
   children,
   className = "",
+  glowColor = "rgba(56, 189, 248, 0.14)",
+  hoverBorderClass = "hover:border-primary/50 dark:hover:border-primary/50",
   onClick,
   onMouseEnter,
 }: {
   children: React.ReactNode;
   className?: string;
+  glowColor?: string;
+  hoverBorderClass?: string;
   onClick?: () => void;
   onMouseEnter?: () => void;
 }) {
@@ -2601,14 +2639,14 @@ function ProjectSpotlightCard({
         setMousePos({ x: -1000, y: -1000 });
       }}
       onClick={onClick}
-      className={`group relative rounded-3xl border border-border/70 dark:border-white/10 bg-card/95 dark:bg-card/50 backdrop-blur-xl transition-all duration-500 ease-out hover:-translate-y-2.5 hover:shadow-[0_28px_60px_-15px_rgba(0,0,0,0.2)] dark:hover:shadow-[0_32px_75px_-15px_rgba(0,0,0,0.8)] hover:border-primary/50 dark:hover:border-primary/50 overflow-hidden flex flex-col ${className}`}
+      className={`group relative rounded-3xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 transition-all duration-500 ease-out hover:-translate-y-2.5 hover:shadow-[0_28px_60px_-15px_rgba(0,0,0,0.2)] dark:hover:shadow-[0_32px_75px_-15px_rgba(0,0,0,0.8)] ${hoverBorderClass} overflow-hidden flex flex-col ${className}`}
     >
-      {/* Subtle, refined ambient arrow tracker glow (luminous clean sky/slate light, zero harsh neon purple/pink) */}
+      {/* Per-project theme-matched hover spotlight glow */}
       <div
         className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
         style={{
           background: isHovered
-            ? `radial-gradient(650px circle at ${mousePos.x}px ${mousePos.y}px, rgba(56, 189, 248, 0.12), rgba(148, 163, 184, 0.05) 45%, transparent 75%)`
+            ? `radial-gradient(650px circle at ${mousePos.x}px ${mousePos.y}px, ${glowColor}, transparent 72%)`
             : "none",
         }}
       />
@@ -2631,6 +2669,8 @@ function Projects() {
         text: "text-slate-700 dark:text-slate-300",
         dot: "bg-slate-600 dark:bg-slate-300",
         titleHover: "hover:text-slate-600 dark:hover:text-slate-300",
+        cardBorderHover: "hover:border-slate-500/50 dark:hover:border-slate-300/45",
+        glowRgba: "rgba(148, 163, 184, 0.16)",
       },
       desc: "Offline-first career tracker with native Android and React+Vite web clients — local-first storage, background cloud sync, attachments, and an analytics dashboard.",
       desktopDesc: "An offline-first career application tracking ecosystem featuring dual clients: a native Kotlin & Jetpack Compose Android app and a React 19 + Vite web companion. Employs local-first persistence with zero-latency Room DB reads, background cloud sync via WorkManager to Firebase Firestore, Supabase Storage for resume and letter attachments, and an interactive conversion pipeline analytics dashboard.",
@@ -2660,6 +2700,8 @@ function Projects() {
         text: "text-teal-700 dark:text-teal-400",
         dot: "bg-teal-500 dark:bg-teal-400",
         titleHover: "hover:text-teal-600 dark:hover:text-teal-400",
+        cardBorderHover: "hover:border-teal-500/55 dark:hover:border-teal-400/50",
+        glowRgba: "rgba(20, 184, 166, 0.15)",
       },
       desc: "AI-powered Android finance tracker with smart ledger management, analytics, budgeting, and predictive insights.",
       desktopDesc: "An intelligent personal finance and ledger tracking platform built with Kotlin and Room Database. Combines dynamic single, monthly, and custom date-range ledgers with Groq API AI models for predictive seasonal expense forecasting. Features multi-receipt photo attachments, smart reminders with quick-replies, interactive financial charts, automated Google Drive backups, and a 15-day safe-deletion trash bin.",
@@ -2682,6 +2724,8 @@ function Projects() {
         text: "text-[#0A66C2] dark:text-[#60A5FA]",
         dot: "bg-[#0A66C2] dark:bg-[#60A5FA]",
         titleHover: "hover:text-[#0A66C2] dark:hover:text-[#60A5FA]",
+        cardBorderHover: "hover:border-[#0A66C2]/55 dark:hover:border-[#60A5FA]/50",
+        glowRgba: "rgba(10, 102, 194, 0.17)",
       },
       desc: "Multi-portal Flutter telemedicine and clinic management app unifying Patient, Doctor, and Admin workflows with atomic slot-locking, real-time consultation chat, and Cloud Functions FCM alerts.",
       desktopDesc: "A role-based Flutter telemedicine platform built with Clean Architecture, Riverpod 2, and 28+ GoRouter routes across Patient, Doctor, and Admin portals. Prevents double-booking via deterministic Firestore slot-lock transactions and a formal appointment state machine, while integrating real-time consultation chat, digital prescriptions, live presence tracking, and event-driven Firebase Cloud Functions push notifications.",
@@ -2704,6 +2748,8 @@ function Projects() {
         text: "text-[#1B3750] dark:text-[#93B8D8]",
         dot: "bg-[#1B3750] dark:bg-[#93B8D8]",
         titleHover: "hover:text-[#1B3750] dark:hover:text-[#93B8D8]",
+        cardBorderHover: "hover:border-[#1B3750]/55 dark:hover:border-[#93B8D8]/50",
+        glowRgba: "rgba(75, 118, 158, 0.18)",
       },
       desc: "Cross-platform Flutter shopping app with a bundled 50-product catalog, guest-to-account Firestore sync, order deduplication, offline-resilient cancellations, and Vercel/Brevo OTP password resets.",
       desktopDesc: "A consumer Flutter shopping application built with Provider, Cloud Firestore, SharedPreferences, and Vercel Serverless Functions. Delivers a 50-item catalog with responsive grids, multi-address checkout with Pakistani phone validation, automatic guest-to-authenticated order migration, normalized order-ID deduplication, UID-scoped Firestore security rules, and 14 automated unit and widget test suites.",
@@ -2726,6 +2772,8 @@ function Projects() {
         text: "text-[#2563EB] dark:text-[#6094FF]",
         dot: "bg-[#2563EB] dark:bg-[#2F68F6]",
         titleHover: "hover:text-[#2563EB] dark:hover:text-[#6094FF]",
+        cardBorderHover: "hover:border-[#2563EB]/55 dark:hover:border-[#6094FF]/50",
+        glowRgba: "rgba(47, 104, 246, 0.17)",
       },
       desc: "Real-time Flutter paper-trading terminal featuring custom Canvas candlestick charts, Market/Limit/Stop-Loss order matching, live price alerts, and native iOS UIKit controls built with BLoC architecture.",
       desktopDesc: "A zero-dependency-charting Flutter market terminal powered by a Geometric Brownian Motion price engine and a reactive multi-BLoC pipeline. Supports Market, Limit, and Stop-Loss trading with cash escrow, cost-basis P&L tracking, live price alerts, custom Canvas OHLCV charts with touch-scrubbing crosshairs, and native Swift UiKitView navigation alongside 19 automated test suites.",
@@ -2748,6 +2796,8 @@ function Projects() {
         text: "text-[#A16207] dark:text-[#FACC15]",
         dot: "bg-[#CA8A04] dark:bg-[#FACC15]",
         titleHover: "hover:text-[#CA8A04] dark:hover:text-[#FACC15]",
+        cardBorderHover: "hover:border-[#CA8A04]/55 dark:hover:border-[#FACC15]/50",
+        glowRgba: "rgba(202, 138, 4, 0.16)",
       },
       desc: "Offline-first Flutter emergency incident coordination app with a relational SQLite store, bi-directional Firestore sync, conflict tombstones, GPS geocoding, and role-based responder dispatch.",
       desktopDesc: "An offline-first Flutter coordination platform architected with Feature-First Clean Architecture, BLoC/Cubit, GetIt, and a 5-table SQLite single source of truth. Synchronizes field incidents, GPS-tagged photos, and resource logs with Cloud Firestore using exponential backoff, Delete-Always-Wins tombstones, Last-Write-Wins tie-breaking, and a formal RBAC state machine verified by 33 test suites.",
@@ -2770,6 +2820,8 @@ function Projects() {
         text: "text-emerald-700 dark:text-emerald-400",
         dot: "bg-emerald-500 dark:bg-emerald-400",
         titleHover: "hover:text-emerald-600 dark:hover:text-emerald-400",
+        cardBorderHover: "hover:border-emerald-500/55 dark:hover:border-emerald-400/50",
+        glowRgba: "rgba(16, 185, 129, 0.15)",
       },
       desc: "AI-powered electricity bill optimizer using PRECON dataset — Seasonal bill prediction with Random Forest & 24-hour load forecasting with Bi-LSTM.",
       desktopDesc: "A Final Year Project (FYP at SSUET) energy intelligence system developed to combat Pakistan's slab tariff bill shock using the real-world PRECON residential dataset. Combines Random Forest regression with KNN 'Energy Twin' archetype matching for long-term seasonal forecasting, a Bidirectional LSTM neural network for 24-hour load forecasting, and a digital twin consumption simulator with NEPRA tariff logic.",
@@ -2900,7 +2952,7 @@ function Projects() {
   );
 
   return (
-    <section id="projects" className="relative py-20 sm:py-24 px-4 sm:px-6 bg-soft-gradient">
+    <section id="projects" className="relative py-20 sm:py-24 px-4 sm:px-6">
       <div className="max-w-6xl mx-auto space-y-12">
         <div className="text-center space-y-3">
           <SectionHeader
@@ -2923,6 +2975,8 @@ function Projects() {
               <motion.div key={p.title} variants={fadeUp}>
                 <ProjectSpotlightCard
                   className="p-6 sm:p-8 lg:p-10"
+                  glowColor={p.tagStyles?.glowRgba}
+                  hoverBorderClass={p.tagStyles?.cardBorderHover}
                   onMouseEnter={() => {
                     if (p.images && p.images.length > 0) {
                       p.images.slice(0, 3).forEach((src: string) => {
@@ -3197,7 +3251,7 @@ function Experience() {
                 </div>
 
                 {/* Card Container */}
-                <Card className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-border/70 bg-card/60 shadow-sm hover:shadow-card hover:-translate-y-1 transition-all duration-200">
+                <Card className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 shadow-sm hover:shadow-card hover:-translate-y-1 transition-all duration-200">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className={`text-[10px] sm:text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${it.categoryColor}`}>
                       {it.category}
@@ -3300,7 +3354,7 @@ function Contact() {
   ];
 
   return (
-    <section id="contact" className="relative py-20 sm:py-24 px-4 sm:px-6 bg-soft-gradient overflow-hidden">
+    <section id="contact" className="relative py-20 sm:py-24 px-4 sm:px-6 overflow-hidden">
       <div className="relative z-10 max-w-6xl mx-auto">
         <SectionHeader
           eyebrow="Get In Touch"
@@ -3313,7 +3367,7 @@ function Contact() {
           <div className="lg:col-span-2 space-y-3.5">
             {cards.map((c) => (
               <a key={c.label} href={c.href} target="_blank" rel="noreferrer" className="block group">
-                <Card className="p-4 sm:p-5 rounded-2xl border border-border/70 bg-card/60 backdrop-blur-xl shadow-xs hover:shadow-card hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 flex items-center gap-4">
+                <Card className="p-4 sm:p-5 rounded-2xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 shadow-xs hover:shadow-card hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 flex items-center gap-4">
                   <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground group-hover:scale-105 transition-all duration-200 shrink-0">
                     <c.icon className="w-5 h-5" />
                   </div>
@@ -3326,7 +3380,7 @@ function Contact() {
               </a>
             ))}
 
-            <Card className="p-4 sm:p-5 rounded-2xl border border-border/70 bg-card/60 backdrop-blur-xl shadow-xs flex items-center gap-4">
+            <Card className="p-4 sm:p-5 rounded-2xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 shadow-xs flex items-center gap-4">
               <div className="w-11 h-11 rounded-xl bg-muted/60 border border-border/60 flex items-center justify-center text-muted-foreground shrink-0">
                 <Phone className="w-5 h-5" />
               </div>
@@ -3338,7 +3392,7 @@ function Contact() {
           </div>
 
           {/* Form Card */}
-          <Card className="lg:col-span-3 p-6 sm:p-8 rounded-3xl border border-border/70 bg-card/60 backdrop-blur-xl shadow-card">
+          <Card className="lg:col-span-3 p-6 sm:p-8 rounded-3xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 shadow-card">
             <form className="space-y-4 sm:space-y-5" onSubmit={handleSubmit}>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
@@ -3473,7 +3527,7 @@ function Footer() {
 export function Portfolio() {
   return (
     <div className="relative min-h-screen bg-background text-foreground overflow-x-hidden selection:bg-primary/20 selection:text-foreground">
-      <AmbientBackground />
+      <SiteBackground />
       <Navbar />
       <main>
         <Hero />

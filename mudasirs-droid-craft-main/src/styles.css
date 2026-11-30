@@ -179,22 +179,6 @@
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
   }
-
-  .bg-grid-mesh {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-    background-size: 28px 28px;
-    mask-image: radial-gradient(ellipse 75% 65% at 50% 40%, #000 60%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 40%, #000 60%, transparent 100%);
-  }
-
-  .blob {
-    position: absolute;
-    border-radius: 9999px;
-    filter: blur(80px);
-    opacity: 0.45;
-    pointer-events: none;
-    z-index: 0;
-  }
 }
 
 @keyframes float {
@@ -209,62 +193,34 @@
   }
 }
 
-@keyframes blob-move {
-
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  33% {
-    transform: translate(40px, -30px) scale(1.1);
-  }
-
-  66% {
-    transform: translate(-30px, 30px) scale(0.95);
-  }
-}
-
-@keyframes ambient-float {
-
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-
-  33% {
-    transform: translate3d(35px, -45px, 0) scale(1.08);
-  }
-
-  66% {
-    transform: translate3d(-40px, 30px, 0) scale(0.93);
-  }
-}
-
 .animate-float {
   animation: float 6s ease-in-out infinite;
 }
 
-.animate-blob {
-  animation: blob-move 18s ease-in-out infinite;
-}
-
-.animate-ambient-float {
-  animation: ambient-float 22s ease-in-out infinite;
-  will-change: transform;
-}
-
-/* Hide native OS scrollbar in modal so our custom interactive overlay scrollbar takes over */
-.modal-scroll-area {
+/* Hide native OS scrollbar in modal and horizontal pill strips */
+.modal-scroll-area,
+.no-scrollbar {
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-  scroll-behavior: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
-.modal-scroll-area::-webkit-scrollbar {
+.modal-scroll-area {
+  overscroll-behavior: contain;
+  scroll-behavior: auto;
+}
+
+.modal-scroll-area::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;
+}
+
+/* Disable transitions for a single frame during theme toggle so all cards & backgrounds snap in sync */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
