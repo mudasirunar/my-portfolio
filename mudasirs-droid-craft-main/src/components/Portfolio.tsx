@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import emailjs from "@emailjs/browser";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -2062,6 +2062,187 @@ const AiBillOptimizerDesc = () => (
   </div>
 );
 
+function OverlayScrollbar({
+  scrollRef,
+  className = "",
+  resetKey,
+}: {
+  scrollRef: React.RefObject<HTMLDivElement | null>;
+  className?: string;
+  resetKey?: string;
+}) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const thumbRef = useRef<HTMLDivElement | null>(null);
+  const hideTimerRef = useRef<number | null>(null);
+  const dragStateRef = useRef<{
+    dragging: boolean;
+    startY: number;
+    startScrollTop: number;
+  }>({ dragging: false, startY: 0, startScrollTop: 0 });
+  const [visible, setVisible] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [scrollable, setScrollable] = useState(false);
+
+  const scheduleHide = () => {
+    if (hideTimerRef.current !== null) {
+      window.clearTimeout(hideTimerRef.current);
+    }
+    hideTimerRef.current = window.setTimeout(() => {
+      if (!dragStateRef.current.dragging) {
+        setVisible(false);
+      }
+    }, 1500);
+  };
+
+  const syncThumb = (show = false) => {
+    const el = scrollRef.current;
+    const track = trackRef.current;
+    const thumb = thumbRef.current;
+    if (!el || !track || !thumb) return;
+
+    const { scrollTop, scrollHeight, clientHeight } = el;
+    const canScroll = scrollHeight > clientHeight + 2;
+    setScrollable(canScroll);
+    if (!canScroll) {
+      setVisible(false);
+      return;
+    }
+
+    const trackHeight = track.clientHeight;
+    if (trackHeight <= 0) return;
+
+    const thumbHeight = Math.max(36, (clientHeight / scrollHeight) * trackHeight);
+    const maxScrollTop = scrollHeight - clientHeight;
+    const maxThumbTop = Math.max(1, trackHeight - thumbHeight);
+    const thumbTop = maxScrollTop > 0 ? (scrollTop / maxScrollTop) * maxThumbTop : 0;
+
+    thumb.style.height = `${thumbHeight}px`;
+    thumb.style.transform = `translate3d(0, ${thumbTop}px, 0)`;
+
+    if (show) {
+      setVisible(true);
+      scheduleHide();
+    }
+  };
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    const onScroll = () => syncThumb(true);
+    el.addEventListener("scroll", onScroll, { passive: true });
+
+    const ro = new ResizeObserver(() => syncThumb(false));
+    ro.observe(el);
+    if (el.firstElementChild) {
+      ro.observe(el.firstElementChild);
+    }
+
+    syncThumb(false);
+
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      ro.disconnect();
+      if (hideTimerRef.current !== null) {
+        window.clearTimeout(hideTimerRef.current);
+      }
+    };
+  }, [resetKey]);
+
+  const handleThumbPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragStateRef.current = {
+      dragging: true,
+      startY: e.clientY,
+      startScrollTop: el.scrollTop,
+    };
+    setDragging(true);
+    setVisible(true);
+    if (hideTimerRef.current !== null) {
+      window.clearTimeout(hideTimerRef.current);
+    }
+  };
+
+  const handleThumbPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.dragging) return;
+    const el = scrollRef.current;
+    const track = trackRef.current;
+    const thumb = thumbRef.current;
+    if (!el || !track || !thumb) return;
+
+    const maxScrollTop = el.scrollHeight - el.clientHeight;
+    const maxThumbTop = Math.max(1, track.clientHeight - thumb.clientHeight);
+    const deltaY = e.clientY - dragStateRef.current.startY;
+    const nextScrollTop = dragStateRef.current.startScrollTop + (deltaY / maxThumbTop) * maxScrollTop;
+    el.scrollTop = Math.min(maxScrollTop, Math.max(0, nextScrollTop));
+  };
+
+  const handleThumbPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.dragging) return;
+    dragStateRef.current.dragging = false;
+    setDragging(false);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    scheduleHide();
+  };
+
+  const handleTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = scrollRef.current;
+    const track = trackRef.current;
+    const thumb = thumbRef.current;
+    if (!el || !track || !thumb || e.target === thumb) return;
+
+    const rect = track.getBoundingClientRect();
+    const clickY = e.clientY - rect.top - thumb.clientHeight / 2;
+    const maxThumbTop = Math.max(1, track.clientHeight - thumb.clientHeight);
+    const ratio = Math.min(1, Math.max(0, clickY / maxThumbTop));
+    el.scrollTop = ratio * (el.scrollHeight - el.clientHeight);
+    setVisible(true);
+    scheduleHide();
+  };
+
+  return (
+    <div
+      ref={trackRef}
+      onPointerDown={handleTrackPointerDown}
+      onMouseEnter={() => {
+        if (scrollable) {
+          setVisible(true);
+          if (hideTimerRef.current !== null) {
+            window.clearTimeout(hideTimerRef.current);
+          }
+        }
+      }}
+      onMouseLeave={() => {
+        if (!dragStateRef.current.dragging) {
+          scheduleHide();
+        }
+      }}
+      className={`pointer-events-auto absolute right-1.5 top-16 bottom-4 w-2.5 z-30 select-none transition-opacity duration-300 ${
+        scrollable && (visible || dragging) ? "opacity-100" : "opacity-0"
+      } ${className}`}
+    >
+      <div
+        ref={thumbRef}
+        onPointerDown={handleThumbPointerDown}
+        onPointerMove={handleThumbPointerMove}
+        onPointerUp={handleThumbPointerUp}
+        onPointerCancel={handleThumbPointerUp}
+        className={`w-1.5 mx-auto rounded-full touch-none transition-colors duration-150 ${
+          dragging
+            ? "bg-primary/90 cursor-grabbing w-2"
+            : "bg-foreground/30 dark:bg-white/30 hover:bg-primary/75 cursor-grab"
+        }`}
+      />
+    </div>
+  );
+}
+
 function ProjectModal({
   project,
   navDirection = 0,
@@ -2076,6 +2257,8 @@ function ProjectModal({
   const [currentImage, setCurrentImage] = useState(0);
   const [direction, setDirection] = useState(0);
   const [prevProjectTitle, setPrevProjectTitle] = useState(project?.title);
+  const mobileScrollRef = useRef<HTMLDivElement | null>(null);
+  const desktopScrollRef = useRef<HTMLDivElement | null>(null);
 
   // Synchronously reset image index and direction when project changes
   // to prevent old index bleed and aggressive jump transitions
@@ -2173,8 +2356,13 @@ function ProjectModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="modal-scroll-area relative w-full max-w-6xl h-[90vh] bg-white/20 dark:bg-slate-950/25 backdrop-blur-2xl rounded-3xl border border-white/35 dark:border-white/15 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.35),inset_0_-1px_1px_rgba(255,255,255,0.05)] overflow-y-auto md:overflow-hidden flex flex-col md:flex-row z-10"
+          className="relative w-full max-w-6xl h-[90vh] bg-white/20 dark:bg-slate-950/25 backdrop-blur-2xl rounded-3xl border border-white/35 dark:border-white/15 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.35),inset_0_-1px_1px_rgba(255,255,255,0.05)] overflow-hidden z-10"
         >
+          <OverlayScrollbar scrollRef={mobileScrollRef} resetKey={project?.title} className="md:hidden" />
+          <div
+            ref={mobileScrollRef}
+            className="modal-scroll-area w-full h-full overflow-y-auto md:overflow-hidden flex flex-col md:flex-row"
+          >
           <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 flex items-center gap-1.5 sm:gap-2">
             {onNavigate && (
               <>
@@ -2326,7 +2514,12 @@ function ProjectModal({
           })()}
 
           {/* Right panel: Details - Pure Translucent iOS Liquid Glass Stage with Directional Reveal */}
-          <div className="modal-scroll-area relative w-full md:flex-1 p-6 md:p-10 md:overflow-y-auto bg-white/[0.05] dark:bg-white/[0.02] backdrop-blur-xl">
+          <div className="relative w-full md:flex-1 md:h-full md:min-h-0 bg-white/[0.05] dark:bg-white/[0.02]">
+            <OverlayScrollbar scrollRef={desktopScrollRef} resetKey={project?.title} className="hidden md:block" />
+            <div
+              ref={desktopScrollRef}
+              className="modal-scroll-area w-full md:h-full p-6 md:p-10 md:overflow-y-auto"
+            >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={project.title}
@@ -2365,6 +2558,8 @@ function ProjectModal({
                 )}
               </motion.div>
             </AnimatePresence>
+            </div>
+          </div>
           </div>
         </motion.div>
       </div>

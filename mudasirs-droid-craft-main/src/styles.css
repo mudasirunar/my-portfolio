@@ -41,6 +41,7 @@
 }
 
 :root {
+  color-scheme: light;
   --radius: 1rem;
   --background: oklch(0.99 0.005 240);
   --foreground: oklch(0.18 0.03 260);
@@ -74,6 +75,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: oklch(0.13 0.02 265);
   --foreground: oklch(0.97 0.005 240);
   --card: oklch(0.18 0.03 265);
@@ -250,4 +252,19 @@
 .animate-ambient-float {
   animation: ambient-float 22s ease-in-out infinite;
   will-change: transform;
+}
+
+/* Hide native OS scrollbar in modal so our custom interactive overlay scrollbar takes over */
+.modal-scroll-area {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scroll-behavior: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.modal-scroll-area::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
