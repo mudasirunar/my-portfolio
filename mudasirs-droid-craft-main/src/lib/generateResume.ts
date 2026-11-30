@@ -192,22 +192,22 @@ export const generateAndDownloadResume = () => {
 
   const projects = [
     {
+      title: "ApplyTrack — Open Source Job Application Tracker",
+      github: "https://github.com/mudasirunar/ApplyTrack",
+      tech: "Kotlin, Jetpack Compose, Room DB, React, Vite, Firebase, Supabase Storage, WorkManager",
+      desc: "Offline-first career tracker with dual clients: a native Android app (Kotlin, Jetpack Compose) and a React/Vite web companion. Engineered Room local caching for zero-latency reads, Supabase Storage for resumes, WorkManager Firestore sync, and analytics. Selected for the XERJ Corpus Hub as a reference for AI coding agents."
+    },
+    {
+      title: "Healthcare App — Multi-Portal Telemedicine & Clinic Platform",
+      github: "https://github.com/mudasirunar/Healthcare-And-Doctor-Appointment-Management-System",
+      tech: "Flutter, Dart 3, Riverpod, GoRouter, Firebase Auth, Cloud Firestore, Cloud Functions, FCM",
+      desc: "Role-based Flutter telemedicine platform unifying Patient, Doctor, and Admin portals across 28+ GoRouter routes with Clean Architecture. Prevented double-booking via atomic Firestore slot-locking transactions and a formal appointment state machine, alongside real-time chat, digital prescriptions, and Cloud Functions FCM alerts."
+    },
+    {
       title: "AI-Powered Electricity Bill Optimizer (Final Year Project)",
       github: "https://github.com/mudasirunar/bill-optimizer",
       tech: "Kotlin, Android SDK, Compose, Python, Flask, TensorFlow, Firebase, Docker, DigitalOcean, Vercel",
-      desc: "Cross-platform energy management system. Built responsive Web app, native Android app using Kotlin and Jetpack Compose (MVVM), and Python Flask REST APIs with TensorFlow models for bill prediction. Deployed on DigitalOcean and Vercel."
-    },
-    {
-      title: "ApplyTrack — Job Application Tracker",
-      github: "https://github.com/mudasirunar/ApplyTrack",
-      tech: "Kotlin, Jetpack Compose, Room DB, React, Vite, Firebase, Supabase Storage, WorkManager",
-      desc: "Offline-first tracking system with two clients: a native Android app and a React/Vite web companion. Built Room local caching for zero latency, Supabase storage for resume attachments, and scheduled WorkManager sync to Cloud Firestore."
-    },
-    {
-      title: "SmartLedger — AI-Powered Personal Finance Tracker",
-      github: "https://github.com/mudasirunar/SmartLedger",
-      tech: "Kotlin, Jetpack Compose, Room DB, Groq API (AI), MVVM, Retrofit, Coroutines, WorkManager",
-      desc: "Native Android finance tracker featuring smart ledgers and local Room DB storage. Integrated Groq API to analyze spending patterns and generate monthly financial forecasts, and WorkManager to schedule intelligent reminders."
+      desc: "Full-stack energy intelligence system built on the PRECON residential dataset to prevent slab-tariff bill shock. Engineered a web app, native Android app (Kotlin, Jetpack Compose, MVVM), and Python Flask REST APIs with Random Forest seasonal prediction and Bi-LSTM 24-hour load forecasting, deployed on DigitalOcean and Vercel."
     }
   ];
 
