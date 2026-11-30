@@ -672,7 +672,7 @@ function About() {
                     <div className="font-semibold text-sm sm:text-base mt-1.5 text-foreground">
                       Flutter Developer Intern
                     </div>
-                    <div className="text-xs sm:text-sm text-muted-foreground mt-0.5">ANAS Technologies · Sept 2026 – Present</div>
+                    <div className="text-xs sm:text-sm text-muted-foreground mt-0.5">ANAS Technologies · Sept 2026 – Nov 2026</div>
                   </div>
                 </div>
               </Card>
@@ -2605,7 +2605,7 @@ function Experience() {
   const items = [
     {
       type: "work", logo: anasLogo, title: "Flutter Developer Intern",
-      org: "ANAS Technologies", date: "Sept 2026 – Present",
+      org: "ANAS Technologies", date: "Sept 2026 – Nov 2026",
       category: "Internship",
       categoryColor: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20",
       location: undefined,

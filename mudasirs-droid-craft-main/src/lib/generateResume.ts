@@ -68,7 +68,7 @@ export const generateAndDownloadResume = () => {
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.text("Sept 2026 - Present", 195, currentY, { align: "right" });
+  doc.text("Sept 2026 - Nov 2026", 195, currentY, { align: "right" });
 
   currentY += 3.8;
   doc.setFont("helvetica", "italic");
