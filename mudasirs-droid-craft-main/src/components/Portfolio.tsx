@@ -614,7 +614,7 @@ function About() {
               I am a Software Engineering graduate from <span className="text-foreground font-semibold">Sir Syed University of Engineering and Technology (SSUET), Karachi</span>, driven by a passion for engineering scalable, high-performance mobile applications, intuitive web platforms, and AI-powered digital solutions.
             </motion.p>
             <motion.p variants={fadeUp} className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-              My core expertise spans <span className="text-foreground font-semibold">mobile engineering across native and cross-platform ecosystems</span> (Kotlin, Jetpack Compose, Flutter/Dart, iOS/Swift), paired with clean architecture, RESTful API integration, and modern cloud workflows. Currently, I am expanding production mobile apps as a Flutter Developer Intern at <span className="text-foreground font-semibold">ANAS Technologies</span>, while enhancing web performance, SEO, and indexing as a Web Development Intern at <span className="text-foreground font-semibold">GitXol</span>.
+              My core expertise spans <span className="text-foreground font-semibold">mobile engineering across native and cross-platform ecosystems</span> (Kotlin, Jetpack Compose, Flutter/Dart, iOS/Swift), paired with clean architecture, RESTful API integration, and modern cloud workflows. Previously, I completed a Flutter Developer Internship at <span className="text-foreground font-semibold">ANAS Technologies</span> (building 12 cross-platform apps and offline-first sync systems), and I am currently enhancing web performance, SEO, and indexing as a Web Development Intern at <span className="text-foreground font-semibold">GitXol</span>.
             </motion.p>
 
             {/* Metric Bento Cards */}
@@ -809,8 +809,8 @@ function Skills() {
           title: "Flutter & Dart Framework",
           role: "Cross-Platform Core",
           icon: Smartphone,
-          desc: "Building production cross-platform applications with single-codebase architectures, high-performance rendering, and responsive multi-screen layouts.",
-          highlights: ["Dart Sound Null Safety", "Widget Tree Composition", "Adaptive Screen Layouts"],
+          desc: "Building production cross-platform apps with Clean Architecture, GoRouter navigation, and responsive multi-screen layouts.",
+          highlights: ["Dart 3 & Null Safety", "Clean Architecture", "GoRouter & Adaptive UI"],
         },
         {
           title: "Swift & SwiftUI Foundations",
@@ -823,15 +823,15 @@ function Skills() {
           title: "Predictable State Management",
           role: "State & Logic",
           icon: Cpu,
-          desc: "Implementing scalable state management strategies (BLoC, Provider) ensuring predictable state transitions and separation of UI from business logic.",
-          highlights: ["Predictable State Flows", "BLoC & Provider Patterns", "Decoupled Presentation Layer"],
+          desc: "Implementing scalable state management with Riverpod, BLoC/Cubit, Provider, and GetIt for decoupled, testable business logic.",
+          highlights: ["Riverpod & BLoC/Cubit", "Provider & GetIt DI", "Predictable State Flows"],
         },
         {
-          title: "Cloud & REST API Integration",
-          role: "Networking & Sync",
+          title: "Offline-First Storage & Cloud Sync",
+          role: "Persistence & Sync",
           icon: Database,
-          desc: "Connecting cross-platform clients to REST APIs and Firebase backends with secure token handling, offline caching, and error resilience.",
-          highlights: ["Dio / HTTP Networking", "Firebase Integration", "Offline Fallback Strategies"],
+          desc: "Building local-first SQLite and Hive persistence with bi-directional Firestore sync, REST APIs, and conflict resolution.",
+          highlights: ["SQLite (sqflite) & Hive", "Bi-Directional Sync", "REST & Firebase APIs"],
         },
       ],
     },
@@ -885,15 +885,15 @@ function Skills() {
           title: "Firebase & Supabase Cloud",
           role: "BaaS & Storage",
           icon: Cloud,
-          desc: "Configuring Cloud Firestore NoSQL databases, Supabase Storage for secure document attachments, Firebase Authentication, and background sync pipelines.",
-          highlights: ["Real-Time Firestore Sync", "Supabase Document Storage", "Granular Security Rules"],
+          desc: "Configuring Cloud Firestore, Auth, FCM, Cloud Functions, Supabase Storage, and RBAC Security Rules with atomic transactions.",
+          highlights: ["Firestore & Cloud Functions", "RBAC Security Rules", "FCM & Supabase Storage"],
         },
         {
-          title: "Python Flask REST APIs",
-          role: "API Gateway",
+          title: "Node.js, Express & Python Flask APIs",
+          role: "Backend & Serverless",
           icon: Database,
-          desc: "Building decoupled, lightweight Python microservice backends, structured REST endpoints, JSON validation, and async model inference execution.",
-          highlights: ["RESTful Route Handlers", "CORS & Auth Middleware", "Lightweight Scalability"],
+          desc: "Building server-authoritative REST APIs and serverless endpoints with Node.js/Express, Vercel Functions, and Python Flask.",
+          highlights: ["Node.js & Express.js", "Vercel Serverless APIs", "Python Flask REST APIs"],
         },
         {
           title: "Generative AI & Multimodal APIs",
@@ -1061,7 +1061,7 @@ function Skills() {
                   Architecture &amp; Reliability
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Strict MVVM &amp; Clean Architecture, offline-first local database caching (Room), and thread-safe concurrency.
+                  Strict MVVM &amp; Clean Architecture, offline-first local caching (Room, SQLite, Hive), and thread-safe concurrency.
                 </p>
               </div>
               <div className="space-y-1">
@@ -2610,11 +2610,11 @@ function Experience() {
       categoryColor: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20",
       location: undefined,
       points: [
-        "Developing cross-platform mobile applications using Flutter framework and Dart programming language",
-        "Designing and implementing responsive, modern mobile UIs adhering to best UI/UX practices",
-        "Integrating RESTful APIs and Firebase backend services for authentication, database, and real-time features",
-        "Implementing clean architecture and robust state management for scalable mobile apps",
-        "Collaborating on real-world mobile app features, debugging, and continuous performance optimization",
+        "Built 12 cross-platform Flutter apps using Clean Architecture, Riverpod, BLoC/Cubit, Provider, GetIt, and GoRouter",
+        "Engineered offline-first SQLite and Hive persistence with bi-directional Firestore sync and conflict resolution",
+        "Developed 5 Node.js/Express, Vercel serverless, and Firebase Cloud Functions backends for checkout, OTP, and FCM alerts",
+        "Integrated biometric authentication, QR barcode scanning, GPS location services, and real-time notifications across mobile apps",
+        "Built responsive multi-role UIs, interactive charts, and real-time dashboards across FinTech, healthcare, POS, and e-commerce apps",
       ],
     },
     {
@@ -2657,7 +2657,7 @@ function Experience() {
   ];
   return (
     <section id="experience" className="relative py-20 sm:py-24 px-4 sm:px-6">
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-5xl mx-auto">
         <SectionHeader eyebrow="Journey" title="Experience & Education" />
         <div className="relative">
           {/* Luminous Gradient Spine */}

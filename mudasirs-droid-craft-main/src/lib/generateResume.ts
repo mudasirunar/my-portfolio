@@ -81,9 +81,10 @@ export const generateAndDownloadResume = () => {
   currentY += 4.2;
   doc.setFontSize(8.8);
   const anasPoints = [
-    "Developing cross-platform mobile applications using Flutter and Dart with focus on clean architecture.",
-    "Designing responsive mobile UI screens and integrating Firebase services (Auth, Firestore, Cloud Functions).",
-    "Integrating RESTful APIs and optimizing app performance, state management, and real-time features."
+    "Built 12 cross-platform Flutter apps with Clean Architecture, Riverpod, BLoC/Cubit, Provider, and GoRouter.",
+    "Engineered offline-first SQLite and Hive storage with bi-directional Firestore sync and conflict resolution.",
+    "Developed 5 Node.js/Express, Vercel serverless, and Cloud Functions backends for checkout, OTP, and FCM.",
+    "Integrated biometric authentication, QR barcode scanning, GPS location services, and real-time notifications."
   ];
   anasPoints.forEach(point => {
     doc.text("•", 15, currentY);
@@ -253,11 +254,11 @@ export const generateAndDownloadResume = () => {
   doc.setTextColor(50);
 
   const skillLines = [
-    { category: "Mobile Dev:", skills: "Kotlin, Jetpack Compose, Flutter (Dart), Swift (iOS), React Native, Android SDK, XML, MVVM, Room" },
-    { category: "Web Dev:", skills: "HTML5, CSS3, JavaScript, React, Vite, Responsive Web Design" },
-    { category: "Backend & AI:", skills: "Python, Flask, REST APIs, Generative AI, Docker, Firebase, TensorFlow, Scikit-learn" },
-    { category: "Tools & Cloud:", skills: "Git, GitHub, Android Studio, Xcode, VS Code, DigitalOcean, Vercel" },
-    { category: "Additional:", skills: "SDLC, UI/UX, App Publishing, SEO, Web Optimization, Testing, Clean Architecture" }
+    { category: "Mobile Dev:", skills: "Kotlin, Jetpack Compose, Flutter (Dart), Riverpod, BLoC, Provider, Swift (iOS), Room, SQLite, Hive" },
+    { category: "Web Dev:", skills: "HTML5, CSS3, JavaScript, TypeScript, React, Vite, Tailwind CSS, Responsive Design" },
+    { category: "Backend & AI:", skills: "Node.js, Express.js, Python, Flask, REST APIs, Firebase, Cloud Functions, Docker, TensorFlow" },
+    { category: "Tools & Cloud:", skills: "Git, GitHub, Android Studio, Xcode, VS Code, Vercel, DigitalOcean, Firestore Rules" },
+    { category: "Architecture:", skills: "Clean Architecture, MVVM, Offline-First Sync, GoRouter, GetIt, SDLC, UI/UX, SEO" }
   ];
 
   skillLines.forEach(line => {
