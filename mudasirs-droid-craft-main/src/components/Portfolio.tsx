@@ -403,24 +403,38 @@ function Navbar() {
       {/* Mobile Drawer Sheet */}
       <AnimatePresence>
         {isDrawerOpen && (
-          <div className="fixed inset-0 z-[100] md:hidden">
+          <motion.div
+            key="mobile-nav-drawer"
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            variants={{
+              hidden: {},
+              visible: {},
+              exit: {},
+            }}
+            className="fixed inset-0 h-[100dvh] z-[100] md:hidden overflow-hidden overscroll-none"
+          >
             {/* Backdrop */}
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              variants={{
+                hidden: { opacity: 0 },
+                visible: { opacity: 1, transition: { duration: 0.2, ease: "easeOut" } },
+                exit: { opacity: 0, transition: { duration: 0.2, ease: "easeIn" } },
+              }}
               onClick={() => setIsDrawerOpen(false)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/55 backdrop-blur-sm"
               aria-hidden="true"
             />
 
             {/* Slide-out Drawer */}
             <motion.div
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 280 }}
+              variants={{
+                hidden: { x: "100%" },
+                visible: { x: 0, transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] } },
+                exit: { x: "100%", transition: { duration: 0.24, ease: [0.4, 0, 1, 1] } },
+              }}
+              style={{ willChange: "transform" }}
               className="absolute inset-y-0 right-0 w-[80%] max-w-sm bg-card border-l border-border shadow-2xl p-6 flex flex-col justify-between"
               role="dialog"
               aria-modal="true"
@@ -469,7 +483,7 @@ function Navbar() {
                 <ThemeToggle isDark={isDark} onToggle={toggleTheme} />
               </div>
             </motion.div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </>
@@ -828,7 +842,8 @@ function Skills() {
     if (!container) return;
     const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
     if (maxScroll <= 0) return;
-    const targetLeft = Math.max(0, Math.min(btn.offsetLeft - 10, maxScroll));
+    const centeredLeft = btn.offsetLeft - (container.clientWidth - btn.offsetWidth) / 2;
+    const targetLeft = Math.max(0, Math.min(centeredLeft, maxScroll));
     container.scrollTo({ left: targetLeft, behavior: "smooth" });
   };
 
@@ -2376,26 +2391,13 @@ function ProjectModal({
   };
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 md:p-12">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="absolute inset-0 bg-black/35 backdrop-blur-sm"
-        />
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="relative w-full max-w-6xl h-[90vh] bg-white/20 dark:bg-slate-950/25 backdrop-blur-2xl rounded-3xl border border-white/35 dark:border-white/15 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.35),inset_0_-1px_1px_rgba(255,255,255,0.05)] overflow-hidden z-10"
-        >
+    <div
+      className="pointer-events-auto relative w-full max-w-6xl h-[90vh] h-[90dvh] max-h-full bg-white/55 dark:bg-black/50 backdrop-blur-2xl rounded-3xl border border-white/50 dark:border-white/15 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.45),inset_0_-1px_1px_rgba(255,255,255,0.05)] overflow-hidden"
+    >
           <OverlayScrollbar scrollRef={mobileScrollRef} resetKey={project?.title} className="md:hidden" />
           <div
             ref={mobileScrollRef}
-            className="modal-scroll-area w-full h-full overflow-y-auto md:overflow-hidden flex flex-col md:flex-row"
+            className="modal-scroll-area w-full h-full overflow-x-hidden overflow-y-auto md:overflow-hidden touch-pan-y flex flex-col md:flex-row"
           >
           <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 flex items-center gap-1.5 sm:gap-2">
             {onNavigate && (
@@ -2431,8 +2433,8 @@ function ProjectModal({
             const isLandscape = Boolean(project.landscapeImages || (project.title === "ApplyTrack" && currentImage >= 8));
 
             return (
-              <div className={`group w-full ${isLandscape ? "md:w-[50%] lg:w-[52%] min-h-[220px] pt-12 pb-3" : "md:w-[45%] lg:w-[40%] min-h-[46vh] pt-14 pb-3"} bg-white/10 dark:bg-white/[0.03] backdrop-blur-xl relative flex flex-col items-center justify-center px-3 sm:px-6 md:p-6 md:min-h-0 border-b md:border-b-0 md:border-r border-white/20 dark:border-white/10 shrink-0 select-none overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]`}>
-                <div className={`relative w-full ${isLandscape ? "h-[22vh] min-h-[175px] max-w-xl lg:max-w-2xl px-2 sm:px-4" : "h-[42vh] min-h-[300px] max-w-md px-2 sm:px-4"} md:h-[60vh] flex items-center justify-center mx-auto transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]`}>
+              <div className={`group w-full ${isLandscape ? "md:w-[50%] lg:w-[52%] min-h-[220px]" : "md:w-[45%] lg:w-[40%] min-h-[62vh] min-h-[62dvh]"} pt-14 pb-4 md:bg-white/10 md:dark:bg-white/[0.03] relative flex flex-col items-center justify-center px-3 sm:px-6 md:p-6 md:min-h-0 border-b md:border-b-0 md:border-r border-white/20 dark:border-white/10 shrink-0 select-none overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]`}>
+                <div className={`relative w-full ${isLandscape ? "h-[22vh] min-h-[175px] max-w-xl lg:max-w-2xl px-2 sm:px-4" : "h-[56vh] h-[56dvh] min-h-[400px] md:min-h-0 max-w-md px-2 sm:px-4"} md:h-[60vh] flex items-center justify-center mx-auto transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]`}>
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={project.title}
@@ -2503,17 +2505,17 @@ function ProjectModal({
                   transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                   className="mt-2.5 sm:mt-4 flex flex-col items-center justify-center w-full z-20"
                 >
-                  <div className="flex items-center justify-center gap-2.5 w-full px-4">
+                  <div className="flex items-center justify-center gap-2 sm:gap-2.5 w-full max-w-full px-2 sm:px-4">
                     <button
                       type="button"
-                      className="w-8 h-8 min-w-[32px] min-h-[32px] p-0 rounded-full shadow-sm bg-white/60 hover:bg-white/90 dark:bg-slate-900/70 dark:hover:bg-slate-900/95 backdrop-blur-xl border border-white/50 dark:border-white/20 hover:border-primary/50 text-foreground hover:shadow-[0_0_12px_rgba(59,130,246,0.35)] hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center cursor-pointer"
+                      className="w-8 h-8 min-w-[32px] min-h-[32px] shrink-0 p-0 rounded-full shadow-sm bg-white/60 hover:bg-white/90 dark:bg-slate-900/70 dark:hover:bg-slate-900/95 backdrop-blur-xl border border-white/50 dark:border-white/20 hover:border-primary/50 text-foreground hover:shadow-[0_0_12px_rgba(59,130,246,0.35)] hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center cursor-pointer"
                       onClick={() => paginate(-1)}
                       title="Previous screenshot"
                     >
                       <ChevronLeft className="w-4 h-4 transition-transform duration-200 hover:-translate-x-0.5" />
                     </button>
 
-                    <div className="h-8 min-h-[32px] px-3.5 rounded-full bg-white/50 dark:bg-white/10 backdrop-blur-xl border border-white/40 dark:border-white/20 flex items-center gap-1.5 shadow-sm transition-[width] duration-300">
+                    <div className="h-8 min-h-[32px] min-w-0 max-w-[calc(100%-80px)] px-2.5 sm:px-3.5 rounded-full bg-white/50 dark:bg-white/10 backdrop-blur-xl border border-white/40 dark:border-white/20 flex items-center gap-1 sm:gap-1.5 shadow-sm overflow-x-auto no-scrollbar transition-[width] duration-300">
                       {project.images.map((_: any, i: number) => (
                         <button
                           key={i}
@@ -2522,8 +2524,8 @@ function ProjectModal({
                             setDirection(i > currentImage ? 1 : -1);
                             setCurrentImage(i);
                           }}
-                          className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                            i === currentImage ? "w-5 bg-primary shadow-[0_0_10px_rgba(59,130,246,0.6)]" : "w-2 bg-muted-foreground/40 hover:bg-muted-foreground/70"
+                          className={`h-1.5 sm:h-2 rounded-full shrink-0 transition-all duration-300 cursor-pointer ${
+                            i === currentImage ? "w-4 sm:w-5 bg-primary shadow-[0_0_10px_rgba(59,130,246,0.6)]" : "w-1.5 sm:w-2 bg-muted-foreground/40 hover:bg-muted-foreground/70"
                           }`}
                           title={`Go to slide ${i + 1}`}
                         />
@@ -2532,7 +2534,7 @@ function ProjectModal({
 
                     <button
                       type="button"
-                      className="w-8 h-8 min-w-[32px] min-h-[32px] p-0 rounded-full shadow-sm bg-white/60 hover:bg-white/90 dark:bg-slate-900/70 dark:hover:bg-slate-900/95 backdrop-blur-xl border border-white/50 dark:border-white/20 hover:border-primary/50 text-foreground hover:shadow-[0_0_12px_rgba(59,130,246,0.35)] hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center cursor-pointer"
+                      className="w-8 h-8 min-w-[32px] min-h-[32px] shrink-0 p-0 rounded-full shadow-sm bg-white/60 hover:bg-white/90 dark:bg-slate-900/70 dark:hover:bg-slate-900/95 backdrop-blur-xl border border-white/50 dark:border-white/20 hover:border-primary/50 text-foreground hover:shadow-[0_0_12px_rgba(59,130,246,0.35)] hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center cursor-pointer"
                       onClick={() => paginate(1)}
                       title="Next screenshot"
                     >
@@ -2548,11 +2550,11 @@ function ProjectModal({
           })()}
 
           {/* Right panel: Details - Pure Translucent iOS Liquid Glass Stage with Directional Reveal */}
-          <div className="relative w-full md:flex-1 md:h-full md:min-h-0 bg-white/[0.05] dark:bg-white/[0.02]">
+          <div className="relative w-full min-w-0 md:flex-1 md:h-full md:min-h-0">
             <OverlayScrollbar scrollRef={desktopScrollRef} resetKey={project?.title} className="hidden md:block" />
             <div
               ref={desktopScrollRef}
-              className="modal-scroll-area w-full md:h-full p-6 md:p-10 md:overflow-y-auto"
+              className="modal-scroll-area w-full min-w-0 md:h-full p-6 md:p-10 overflow-x-clip md:overflow-y-auto break-words [&_code]:[overflow-wrap:anywhere] [&_h3]:text-2xl sm:[&_h3]:text-3xl md:[&_h3]:pr-32"
             >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -2595,9 +2597,7 @@ function ProjectModal({
             </div>
           </div>
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+    </div>
   );
 }
 
@@ -3145,23 +3145,49 @@ function Projects() {
           })}
         </motion.div>
       </div>
-      {selectedProject && (
-        <ProjectModal
-          project={selectedProject}
-          navDirection={projectNavDir}
-          onClose={() => {
-            setSelectedProject(null);
-            setProjectNavDir(0);
-          }}
-          onNavigate={(dir) => {
-            const dirVal = dir === 'next' ? 1 : -1;
-            setProjectNavDir(dirVal);
-            const idx = projects.findIndex(p => p.title === selectedProject.title);
-            if (dir === 'next') setSelectedProject(projects[(idx + 1) % projects.length]);
-            else setSelectedProject(projects[(idx - 1 + projects.length) % projects.length]);
-          }}
-        />
-      )}
+      <AnimatePresence>
+        {selectedProject && (
+          <motion.div
+            key="project-modal-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.24, ease: "easeOut" }}
+            onClick={() => {
+              setSelectedProject(null);
+              setProjectNavDir(0);
+            }}
+            className="fixed inset-0 h-[100dvh] z-[100] bg-black/40 backdrop-blur-sm"
+          />
+        )}
+        {selectedProject && (
+          <motion.div
+            key="project-modal-wrapper"
+            initial={{ opacity: 0, y: 44, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 36, scale: 0.95 }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            style={{ willChange: "transform, opacity" }}
+            className="fixed inset-0 h-[100dvh] z-[101] flex items-center justify-center p-4 sm:p-6 md:p-12 overflow-hidden overscroll-none pointer-events-none"
+          >
+            <ProjectModal
+              project={selectedProject}
+              navDirection={projectNavDir}
+              onClose={() => {
+                setSelectedProject(null);
+                setProjectNavDir(0);
+              }}
+              onNavigate={(dir) => {
+                const dirVal = dir === 'next' ? 1 : -1;
+                setProjectNavDir(dirVal);
+                const idx = projects.findIndex(p => p.title === selectedProject.title);
+                if (dir === 'next') setSelectedProject(projects[(idx + 1) % projects.length]);
+                else setSelectedProject(projects[(idx - 1 + projects.length) % projects.length]);
+              }}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
