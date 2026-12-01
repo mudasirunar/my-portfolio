@@ -2795,10 +2795,17 @@ function PlatformLogoIcon({
     };
   }, []);
 
+  // Tightly packed sub-pixel Z-slices (0.45px step) with rich saturated bevel shading (no muddy dark grey)
   const depthLayers = [
-    { z: -3.5, filter: "brightness(0.45)", opacity: 0.72 },
-    { z: -2, filter: "brightness(0.6)", opacity: 0.82 },
-    { z: -0.5, filter: "brightness(0.78)", opacity: 0.9 },
+    { z: -2.0, filter: "brightness(0.84) saturate(1.12)" },
+    { z: -1.55, filter: "brightness(0.80) saturate(1.15)" },
+    { z: -1.1, filter: "brightness(0.77) saturate(1.16)" },
+    { z: -0.65, filter: "brightness(0.76) saturate(1.16)" },
+    { z: -0.2, filter: "brightness(0.78) saturate(1.15)" },
+    { z: 0.25, filter: "brightness(0.82) saturate(1.14)" },
+    { z: 0.7, filter: "brightness(0.86) saturate(1.12)" },
+    { z: 1.15, filter: "brightness(0.91) saturate(1.08)" },
+    { z: 1.6, filter: "brightness(0.95) saturate(1.05)" },
   ];
 
   // Compute cursor position in the logo's 0..100 SVG coordinate space
@@ -2811,8 +2818,8 @@ function PlatformLogoIcon({
       const dx = clientX - (rect.left + rect.width / 2);
       const dy = clientY - (rect.top + rect.height / 2);
       const dist = Math.hypot(dx, dy);
-      // Only light up the logo when the card's tighter cursor glow actually reaches it
-      if (dist < 220) {
+      // Only light up the logo when the card's cursor glow actually reaches it
+      if (dist < 300) {
         isTouchedByGlow = true;
         gradX = ((clientX - rect.left) / rect.width) * 100;
         gradY = ((clientY - rect.top) / rect.height) * 100;
@@ -2865,7 +2872,16 @@ function PlatformLogoIcon({
         ref={bodyRef}
         className="platform-3d-body relative block w-full h-full"
       >
-        {/* Back Z-extrusion depth slices for real 3D thickness while spinning */}
+        {/* Crisp back face so the emblem looks full-color from 180° too */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 block"
+          style={{ transform: "translateZ(-2.45px)" }}
+        >
+          {renderImg("w-full h-full object-contain")}
+        </span>
+
+        {/* Tightly stacked Z-extrusion slices for a seamless, solid 3D edge at 90°/270° */}
         {depthLayers.map((layer) => (
           <span
             key={layer.z}
@@ -2873,7 +2889,6 @@ function PlatformLogoIcon({
             className="pointer-events-none absolute inset-0 block"
             style={{
               transform: `translateZ(${layer.z}px)`,
-              opacity: layer.opacity,
             }}
           >
             {renderImg("w-full h-full object-contain", { filter: layer.filter })}
@@ -2885,9 +2900,7 @@ function PlatformLogoIcon({
           className="absolute inset-0 block"
           style={{ transform: "translateZ(2px)" }}
         >
-          {renderImg(
-            "w-full h-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.18)] dark:drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)]"
-          )}
+          {renderImg("w-full h-full object-contain")}
 
           {isTouchedByGlow && (
             <svg
@@ -2920,7 +2933,7 @@ function PlatformLogoIcon({
                   gradientUnits="userSpaceOnUse"
                   cx={gradX}
                   cy={gradY}
-                  r="220"
+                  r="300"
                 >
                   <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
                   <stop offset="22%" stopColor="#ffffff" stopOpacity="0.72" />
@@ -2949,6 +2962,7 @@ function ProjectSpotlightCard({
   children,
   className = "",
   glowColor = "rgba(56, 189, 248, 0.14)",
+  lightGlowColor,
   hoverBorderClass = "hover:border-primary/50 dark:hover:border-primary/50",
   onClick,
   onMouseEnter,
@@ -2956,6 +2970,7 @@ function ProjectSpotlightCard({
   children: React.ReactNode;
   className?: string;
   glowColor?: string;
+  lightGlowColor?: string;
   hoverBorderClass?: string;
   onClick?: () => void;
   onMouseEnter?: () => void;
@@ -2972,6 +2987,11 @@ function ProjectSpotlightCard({
       clientY: e.clientY,
     });
   };
+
+  const makeSpotlightBg = (color: string) =>
+    isHovered
+      ? `radial-gradient(460px circle at ${mousePos.x}px ${mousePos.y}px, ${withRgbaAlpha(color, 0.32)} 0%, ${withRgbaAlpha(color, 0.21)} 16%, ${withRgbaAlpha(color, 0.11)} 34%, ${withRgbaAlpha(color, 0.04)} 56%, ${withRgbaAlpha(color, 0.01)} 76%, transparent 100%)`
+      : "none";
 
   return (
     <ProjectSpotlightContext.Provider
@@ -2991,14 +3011,23 @@ function ProjectSpotlightCard({
         className={`group relative rounded-3xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 transition-all duration-500 ease-out hover:-translate-y-2.5 hover:shadow-[0_28px_60px_-15px_rgba(0,0,0,0.2)] dark:hover:shadow-[0_32px_75px_-15px_rgba(0,0,0,0.8)] ${hoverBorderClass} overflow-hidden flex flex-col ${className}`}
       >
         {/* Per-project single seamless spotlight with natural inverse-square light falloff */}
-        <div
-          className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 dark:mix-blend-screen"
-          style={{
-            background: isHovered
-              ? `radial-gradient(340px circle at ${mousePos.x}px ${mousePos.y}px, ${withRgbaAlpha(glowColor, 0.32)} 0%, ${withRgbaAlpha(glowColor, 0.21)} 16%, ${withRgbaAlpha(glowColor, 0.11)} 34%, ${withRgbaAlpha(glowColor, 0.04)} 56%, ${withRgbaAlpha(glowColor, 0.01)} 76%, transparent 100%)`
-              : "none",
-          }}
-        />
+        {lightGlowColor ? (
+          <>
+            <div
+              className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 dark:hidden"
+              style={{ background: makeSpotlightBg(lightGlowColor) }}
+            />
+            <div
+              className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 hidden dark:block dark:mix-blend-screen"
+              style={{ background: makeSpotlightBg(glowColor) }}
+            />
+          </>
+        ) : (
+          <div
+            className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 dark:mix-blend-screen"
+            style={{ background: makeSpotlightBg(glowColor) }}
+          />
+        )}
         {children}
       </div>
     </ProjectSpotlightContext.Provider>
@@ -3132,6 +3161,7 @@ function Projects() {
         titleHover: "hover:text-slate-600 dark:hover:text-slate-300",
         cardBorderHover: "hover:border-slate-500/50 dark:hover:border-slate-300/45",
         glowRgba: "rgba(148, 163, 184, 0.16)",
+        lightGlowRgba: "rgba(51, 65, 85, 0.28)",
       },
       desc: "Offline-first career tracker with native Android and React+Vite web clients — local-first storage, background cloud sync, attachments, and an analytics dashboard.",
       desktopDesc: "An offline-first career application tracking ecosystem featuring dual clients: a native Kotlin & Jetpack Compose Android app and a React 19 + Vite web companion. Employs local-first persistence with zero-latency Room DB reads, background cloud sync via WorkManager to Firebase Firestore, Supabase Storage for resume and letter attachments, and an interactive conversion pipeline analytics dashboard.",
@@ -3443,6 +3473,7 @@ function Projects() {
                 <ProjectSpotlightCard
                   className="p-6 sm:p-8 lg:p-10"
                   glowColor={p.tagStyles?.glowRgba}
+                  lightGlowColor={(p.tagStyles as any)?.lightGlowRgba}
                   hoverBorderClass={p.tagStyles?.cardBorderHover}
                   onMouseEnter={() => {
                     if (p.images && p.images.length > 0) {
