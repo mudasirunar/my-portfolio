@@ -237,3 +237,46 @@
   transform: rotateX(8deg) rotateY(-14deg);
   will-change: transform;
 }
+
+/* iOS 26 Liquid Glass desktop TabBar embedded cleanly inside the top Navbar capsule */
+.portfolio-nav-tabbar.lg-tab-bar {
+  --lg-tab-width: 78px;
+  --lg-tab-height: 36px;
+  --lg-tab-inset: 0px;
+  --lg-thumb-inset: 0px;
+  --lg-lens-grow-x: 32px;
+  --lg-lens-grow-y: 22px;
+  --lg-tab-selected: var(--primary);
+  --lg-fill: var(--primary);
+  --lg-ring: var(--primary);
+  --lg-tab-selection: rgb(0 0 0 / 0.08);
+}
+
+@media (min-width: 1024px) {
+  .portfolio-nav-tabbar.lg-tab-bar {
+    --lg-tab-width: 94px;
+  }
+}
+
+.dark .portfolio-nav-tabbar.lg-tab-bar {
+  --lg-tab-selection: rgb(255 255 255 / 0.14);
+}
+
+/* Hide TabBar's own outer glass shell since it sits inside our unified Glass navbar capsule */
+.portfolio-nav-tabbar > .lg-tab-bar-glass {
+  display: none;
+}
+
+.portfolio-nav-tabbar .lg-tab,
+.portfolio-nav-tabbar .lg-tab-copy {
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* Color ONLY the text inside Glisse's resting tint layer & lifted lens (never the underlying tab when lens moves away) */
+.portfolio-nav-tabbar .lg-tab-tint,
+.portfolio-nav-tabbar .lg-tab-lensed {
+  color: var(--primary);
+  font-weight: 600;
+}

@@ -120,11 +120,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className="dark" data-theme="dark" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');var r=document.documentElement;if(t==='light'){r.classList.remove('dark');r.style.colorScheme='light';}else if(t==='dark'){r.classList.add('dark');r.style.colorScheme='dark';}else{r.style.colorScheme=r.classList.contains('dark')?'dark':'light';}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('theme');var r=document.documentElement;if(t==='light'){r.classList.remove('dark');r.style.colorScheme='light';r.dataset.theme='light';}else if(t==='dark'){r.classList.add('dark');r.style.colorScheme='dark';r.dataset.theme='dark';}else{var d=r.classList.contains('dark');r.style.colorScheme=d?'dark':'light';r.dataset.theme=d?'dark':'light';}}catch(e){}})();`,
           }}
         />
         <HeadContent />

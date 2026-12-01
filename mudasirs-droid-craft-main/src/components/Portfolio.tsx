@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, createContext, useContext, useId } from "react";
 import emailjs from "@emailjs/browser";
 import { motion, AnimatePresence } from "framer-motion";
+import { TabBar } from "glisse";
+import "glisse/styles.css";
 import {
   Github, Linkedin, Mail, Phone, Download, ArrowRight, ArrowLeft, Code2, Smartphone,
   Database, Cloud, Cpu, Layers, GitBranch, Sparkles, Briefcase, GraduationCap,
@@ -314,6 +316,7 @@ function Navbar() {
   const applyThemeMeta = (dark: boolean) => {
     const root = document.documentElement;
     root.style.colorScheme = dark ? "dark" : "light";
+    root.dataset.theme = dark ? "dark" : "light";
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       meta.setAttribute("content", dark ? "#090C12" : "#F8FAFC");
@@ -371,6 +374,207 @@ function Navbar() {
     };
   }, [isDrawerOpen]);
 
+  const navRef = useRef<HTMLElement | null>(null);
+  const brandRef = useRef<HTMLAnchorElement | null>(null);
+  const linksRef = useRef<HTMLDivElement | null>(null);
+  const [activeSection, setActiveSection] = useState<string>("home");
+  const isProgrammaticScrollRef = useRef<boolean>(false);
+  const scrollSettleTimerRef = useRef<number | null>(null);
+
+  const lockScrollSpyForNavigation = (targetId: string) => {
+    isProgrammaticScrollRef.current = true;
+    setActiveSection(targetId);
+    if (scrollSettleTimerRef.current !== null) {
+      window.clearTimeout(scrollSettleTimerRef.current);
+    }
+    // Safety fallback if the page is already at target (no scroll events fire)
+    scrollSettleTimerRef.current = window.setTimeout(() => {
+      isProgrammaticScrollRef.current = false;
+      scrollSettleTimerRef.current = null;
+    }, 250);
+  };
+
+  useEffect(() => {
+    const initialHash = window.location.hash.replace(/^#/, "");
+    if (initialHash && NAV.some((n) => n.id === initialHash)) {
+      setActiveSection(initialHash);
+    }
+
+    let spyRaf: number | null = null;
+    const updateActiveSection = () => {
+      spyRaf = null;
+      if (isProgrammaticScrollRef.current) return;
+
+      const y = window.scrollY;
+      if (y < 80) {
+        setActiveSection("home");
+        return;
+      }
+
+      const nearBottom =
+        window.innerHeight + y >= document.documentElement.scrollHeight - 40;
+      if (nearBottom) {
+        setActiveSection(NAV[NAV.length - 1].id);
+        return;
+      }
+
+      const threshold = window.innerHeight * 0.35;
+      let current = NAV[0].id;
+      for (const item of NAV) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= threshold) {
+          current = item.id;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    const onSpyScroll = () => {
+      if (isProgrammaticScrollRef.current) {
+        // Keep scroll-spy locked for the entire duration of programmatic smooth scroll; unlock once scrolling truly settles
+        if (scrollSettleTimerRef.current !== null) {
+          window.clearTimeout(scrollSettleTimerRef.current);
+        }
+        scrollSettleTimerRef.current = window.setTimeout(() => {
+          isProgrammaticScrollRef.current = false;
+          scrollSettleTimerRef.current = null;
+        }, 160);
+        return;
+      }
+      if (spyRaf === null) {
+        spyRaf = requestAnimationFrame(updateActiveSection);
+      }
+    };
+
+    const onManualInput = () => {
+      if (isProgrammaticScrollRef.current) {
+        isProgrammaticScrollRef.current = false;
+        if (scrollSettleTimerRef.current !== null) {
+          window.clearTimeout(scrollSettleTimerRef.current);
+          scrollSettleTimerRef.current = null;
+        }
+      }
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", onSpyScroll, { passive: true });
+    window.addEventListener("resize", onSpyScroll, { passive: true });
+    window.addEventListener("wheel", onManualInput, { passive: true });
+    window.addEventListener("touchstart", onManualInput, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onSpyScroll);
+      window.removeEventListener("resize", onSpyScroll);
+      window.removeEventListener("wheel", onManualInput);
+      window.removeEventListener("touchstart", onManualInput);
+      if (spyRaf !== null) cancelAnimationFrame(spyRaf);
+      if (scrollSettleTimerRef.current !== null) {
+        window.clearTimeout(scrollSettleTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const SCRUB_DISTANCE = 820; // px of downward or upward scroll to smoothly collapse/expand
+    let lastScrollY = window.scrollY;
+    let targetProgress = window.scrollY > 10 ? Math.min(1, window.scrollY / SCRUB_DISTANCE) : 0;
+    let currentProgress = targetProgress;
+    let rafId: number | null = null;
+    let lastTime = performance.now();
+
+    const getWidths = () => {
+      const navEl = navRef.current;
+      const brandEl = brandRef.current;
+      const linksEl = linksRef.current;
+      if (!navEl || !brandEl || !linksEl || window.innerWidth < 768) return null;
+
+      const availableWidth = Math.min(1152, window.innerWidth - 32); // max-w-6xl minus header px-4
+      const brandW = brandEl.offsetWidth;
+      const linksW = linksEl.offsetWidth;
+      const toggleW = 36; // ThemeToggle button width
+      // Snug collapsed width: equal 22px breathing room on BOTH sides of the center links
+      const compactWidth = Math.min(availableWidth, brandW + linksW + toggleW + 84);
+      // Shift pill slightly left as it collapses so both sides close in equally while center links stay 100% stationary at screen center
+      const centerShift = compactWidth < availableWidth ? (brandW - toggleW) / 2 : 0;
+
+      return { availableWidth, compactWidth, centerShift };
+    };
+
+    const applyProgress = (p: number) => {
+      const navEl = navRef.current;
+      const linksEl = linksRef.current;
+      if (!navEl || !linksEl) return;
+
+      if (window.innerWidth < 768) {
+        navEl.style.maxWidth = "";
+        navEl.style.transform = "";
+        linksEl.style.transform = "";
+        return;
+      }
+
+      const dims = getWidths();
+      if (!dims) return;
+
+      const width = dims.availableWidth + (dims.compactWidth - dims.availableWidth) * p;
+      const shift = dims.centerShift * p;
+      navEl.style.maxWidth = `${width.toFixed(1)}px`;
+      navEl.style.transform = shift > 0.05 ? `translateX(${(-shift).toFixed(2)}px)` : "";
+      linksEl.style.transform = shift > 0.05 ? `translateX(${shift.toFixed(2)}px)` : "";
+    };
+
+    const step = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const diff = targetProgress - currentProgress;
+      if (Math.abs(diff) < 0.001) {
+        currentProgress = targetProgress;
+        applyProgress(currentProgress);
+        rafId = null;
+        return;
+      }
+
+      currentProgress += diff * Math.min(1, dt * 6);
+      applyProgress(currentProgress);
+      rafId = requestAnimationFrame(step);
+    };
+
+    const startAnim = () => {
+      if (rafId === null) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(step);
+      }
+    };
+
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY);
+      const delta = y - lastScrollY;
+      lastScrollY = y;
+
+      if (y <= 8) {
+        targetProgress = 0;
+      } else if (delta !== 0) {
+        // Directional delta scrub: collapses over 220px down, and immediately begins expanding on any scroll up
+        targetProgress = Math.max(0, Math.min(1, targetProgress + delta / SCRUB_DISTANCE));
+      }
+      startAnim();
+    };
+
+    const onResize = () => {
+      applyProgress(currentProgress);
+    };
+
+    applyProgress(currentProgress);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   const handleNavClick = (id: string) => {
     setIsDrawerOpen(false);
     const element = document.getElementById(id);
@@ -382,27 +586,53 @@ function Navbar() {
   return (
     <>
       <header className="fixed top-0 inset-x-0 z-50 px-4 pt-4">
-        <nav className="mx-auto max-w-6xl bg-card/40 backdrop-blur-xl border border-border rounded-full px-5 py-3 flex items-center justify-between shadow-sm">
-          <a href="#home" className="font-display font-bold text-lg tracking-tight text-foreground">
+        <nav
+          ref={navRef}
+          aria-label="Primary Navigation"
+          className="relative mx-auto w-full max-w-6xl bg-card/40 backdrop-blur-xl border border-border rounded-full px-5 py-3 flex items-center justify-between shadow-sm"
+        >
+          <a
+            ref={brandRef}
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              lockScrollSpyForNavigation("home");
+              window.history.replaceState(null, "", "/");
+              document.title = "Mudasir Ali | Portfolio";
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="font-display font-bold text-lg tracking-tight text-foreground shrink-0 whitespace-nowrap"
+          >
             Mudasir.tech
           </a>
 
-          {/* Desktop Nav Links */}
-          <ul className="hidden md:flex items-center gap-1 text-sm">
-            {NAV.map((n) => (
-              <li key={n.id}>
-                <a
-                  href={`#${n.id}`}
-                  className="px-3 py-2 rounded-full hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground"
-                >
-                  {n.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+          {/* Desktop iOS 26 Liquid Glass TabBar — draggable lens with text refraction, locked in exact horizontal center */}
+          <div
+            ref={linksRef}
+            className="hidden md:flex items-center shrink-0 md:absolute md:left-1/2 md:-translate-x-1/2"
+          >
+            <TabBar
+              aria-label="Portfolio sections"
+              className="portfolio-nav-tabbar"
+              items={NAV.map((n) => ({
+                value: n.id,
+                label: n.label,
+              }))}
+              value={activeSection}
+              onValueChange={(nextId) => {
+                lockScrollSpyForNavigation(nextId);
+                window.history.replaceState(null, "", `#${nextId}`);
+                window.dispatchEvent(new HashChangeEvent("hashchange"));
+                const el = document.getElementById(nextId);
+                if (el) {
+                  el.scrollIntoView({ behavior: "smooth" });
+                }
+              }}
+            />
+          </div>
 
           {/* Right Action Area: Theme Toggle & Mobile Menu Trigger */}
-          <div className="flex items-center gap-1.5 justify-end md:w-[110px]">
+          <div className="flex items-center gap-1.5 justify-end shrink-0">
             <ThemeToggle isDark={isDark} onToggle={toggleTheme} />
 
             {/* Mobile Drawer Trigger Button */}
@@ -3970,7 +4200,16 @@ function Footer() {
     <footer className="relative border-t border-border/70 py-12 px-4 sm:px-6 bg-card/40 backdrop-blur-xl">
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="text-center md:text-left">
-          <a href="#hero" className="font-display font-bold text-lg tracking-tight text-foreground hover:text-primary transition-colors">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              window.history.replaceState(null, "", "/");
+              document.title = "Mudasir Ali | Portfolio";
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="font-display font-bold text-lg tracking-tight text-foreground hover:text-primary transition-colors"
+          >
             Mudasir.tech
           </a>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1">
@@ -4010,7 +4249,7 @@ export function Portfolio() {
     <div className="relative min-h-screen bg-background text-foreground overflow-x-hidden selection:bg-primary/20 selection:text-foreground">
       <SiteBackground />
       <Navbar />
-      <main>
+      <main data-glisse-backdrop>
         <Hero />
         <About />
         <Skills />
