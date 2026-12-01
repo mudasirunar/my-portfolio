@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Portfolio } from "@/components/Portfolio";
-import previewImg from "../assets/preview.webp";
 import profileImg from "../assets/profile.webp";
 
 export const Route = createFileRoute("/")({
@@ -20,17 +19,18 @@ export const Route = createFileRoute("/")({
       { property: "og:url", content: "https://mudasir.tech/" },
       { property: "og:title", content: "Mudasir Ali — Software Engineer | Android, Flutter & Web" },
       { property: "og:description", content: "Mudasir Ali is a Software Engineer specializing in high-performance Android (Kotlin, Jetpack Compose), Flutter, and full-stack web apps in Karachi, Pakistan." },
-      { property: "og:image", content: `https://mudasir.tech${previewImg}` },
+      { property: "og:image", content: "https://mudasir.tech/og-preview.jpg" },
+      { property: "og:image:secure_url", content: "https://mudasir.tech/og-preview.jpg" },
       { property: "og:image:alt", content: "Mudasir Ali - Software Engineer Portfolio Preview" },
-      { property: "og:image:width", content: "1024" },
-      { property: "og:image:height", content: "535" },
-      { property: "og:image:type", content: "image/webp" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:type", content: "image/jpeg" },
 
       // Twitter Cards
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Mudasir Ali — Software Engineer | Android, Flutter & Web" },
       { name: "twitter:description", content: "Mudasir Ali is a Software Engineer specializing in high-performance Android (Kotlin, Jetpack Compose), Flutter, and full-stack web apps in Karachi, Pakistan." },
-      { name: "twitter:image", content: `https://mudasir.tech${previewImg}` },
+      { name: "twitter:image", content: "https://mudasir.tech/og-preview.jpg" },
       { name: "twitter:image:alt", content: "Mudasir Ali - Software Engineer Portfolio Preview" },
     ],
     links: [
