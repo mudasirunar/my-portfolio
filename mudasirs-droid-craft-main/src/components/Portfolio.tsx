@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, createContext, useContext, useId } from "react";
 import emailjs from "@emailjs/browser";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -21,6 +21,24 @@ import anasLogo from "@/assets/exp-edu-cert-logos/anas_tech_logo.webp";
 import gitxolLogo from "@/assets/exp-edu-cert-logos/gitxol_logo.webp";
 import ibmLogo from "@/assets/exp-edu-cert-logos/ibm_logo.webp";
 import ssuetLogo from "@/assets/exp-edu-cert-logos/ssuet_logo.webp";
+
+import flutterPlatformLogo from "@/assets/platform-logos/flutter.svg";
+import androidPlatformLogo from "@/assets/platform-logos/android-icon.svg";
+import webPlatformLogo from "@/assets/platform-logos/globe-svgrepo-com.svg";
+import applePlatformLogo from "@/assets/platform-logos/apple.svg";
+import appleDarkPlatformLogo from "@/assets/platform-logos/apple_dark.svg";
+
+type PlatformKey = "flutter" | "android" | "web" | "ios";
+
+const PLATFORM_META: Record<
+  PlatformKey,
+  { label: string; src: string; darkSrc?: string; glow: string }
+> = {
+  flutter: { label: "Flutter", src: flutterPlatformLogo, glow: "rgba(56, 189, 248, 0.8)" },
+  android: { label: "Native Android", src: androidPlatformLogo, glow: "rgba(61, 220, 132, 0.78)" },
+  web: { label: "Web App", src: webPlatformLogo, glow: "rgba(59, 130, 246, 0.8)" },
+  ios: { label: "iOS", src: applePlatformLogo, darkSrc: appleDarkPlatformLogo, glow: "rgba(226, 232, 240, 0.72)" },
+};
 
 import slCover from "@/assets/smartledger/cover.webp";
 import slDashboard from "@/assets/smartledger/dashboard.webp";
@@ -2601,6 +2619,332 @@ function ProjectModal({
   );
 }
 
+const ProjectSpotlightContext = createContext<{
+  clientX: number;
+  clientY: number;
+  isHovered: boolean;
+  glowColor: string;
+}>({
+  clientX: -1000,
+  clientY: -1000,
+  isHovered: false,
+  glowColor: "rgba(56, 189, 248, 0.14)",
+});
+
+function extractRgbColor(rgba: string): string {
+  const match = rgba.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+  if (!match) return "rgb(96, 165, 250)";
+  return `rgb(${match[1]}, ${match[2]}, ${match[3]})`;
+}
+
+function withRgbaAlpha(rgba: string, alpha: number): string {
+  const match = rgba.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+  if (!match) return `rgba(96, 165, 250, ${alpha})`;
+  return `rgba(${match[1]}, ${match[2]}, ${match[3]}, ${alpha})`;
+}
+
+function useIsTouchOrMobile() {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: none), (pointer: coarse), (max-width: 1023px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  return isMobile;
+}
+
+function PlatformLogoIcon({
+  platformKey,
+  index,
+}: {
+  platformKey: PlatformKey;
+  index: number;
+}) {
+  const meta = PLATFORM_META[platformKey];
+  const { clientX, clientY, isHovered, glowColor } = useContext(ProjectSpotlightContext);
+  const isTouchOrMobile = useIsTouchOrMobile();
+  const [isMobileInView, setIsMobileInView] = useState(false);
+  const stageRef = useRef<HTMLSpanElement | null>(null);
+  const bodyRef = useRef<HTMLSpanElement | null>(null);
+  const isActive = isHovered || (isTouchOrMobile && isMobileInView);
+  const isActiveRef = useRef(isActive);
+  const animRef = useRef<{
+    angle: number;
+    velocity: number;
+    settleTarget: number | null;
+    rafId: number | null;
+    lastTime: number;
+    startDelayLeft: number;
+  }>({
+    angle: -14,
+    velocity: 0,
+    settleTarget: null,
+    rafId: null,
+    lastTime: 0,
+    startDelayLeft: 0,
+  });
+  const rawId = useId().replace(/:/g, "");
+  const maskId = `pl-mask-${rawId}`;
+  const gradId = `pl-grad-${rawId}`;
+
+  useEffect(() => {
+    if (!isTouchOrMobile) {
+      setIsMobileInView(false);
+      return;
+    }
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsMobileInView(entry.isIntersecting);
+      },
+      { rootMargin: "-10% 0px -10% 0px", threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isTouchOrMobile]);
+
+  useEffect(() => {
+    isActiveRef.current = isActive;
+    const state = animRef.current;
+
+    if (isActive) {
+      // If re-hovered or scrolled back into view mid-spin or mid-settle, continue seamlessly from current angle/velocity
+      state.settleTarget = null;
+      if (state.rafId === null) {
+        state.startDelayLeft = index * 0.12;
+      }
+    } else if (state.rafId !== null && state.settleTarget === null) {
+      // Lock onto the next full 360° rest angle ahead so it completes its rotation smoothly
+      const turns = Math.ceil((state.angle + 14 - 0.5) / 360);
+      state.settleTarget = Math.max(1, turns) * 360 - 14;
+    }
+
+    if (isActive && state.rafId === null) {
+      state.lastTime = performance.now();
+      const CRUISE_SPEED = 128; // deg/s (~2.8s per full 360° turn)
+
+      const tick = (now: number) => {
+        const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+        state.lastTime = now;
+
+        if (isActiveRef.current) {
+          state.settleTarget = null;
+          if (state.startDelayLeft > 0) {
+            state.startDelayLeft = Math.max(0, state.startDelayLeft - dt);
+          } else {
+            state.velocity += (CRUISE_SPEED - state.velocity) * Math.min(1, dt * 6.5);
+            state.angle += state.velocity * dt;
+          }
+        } else {
+          if (state.settleTarget === null) {
+            const turns = Math.ceil((state.angle + 14 - 0.5) / 360);
+            state.settleTarget = Math.max(1, turns) * 360 - 14;
+          }
+          const remaining = state.settleTarget - state.angle;
+          if (remaining > 60) {
+            // Keep cruising smoothly to finish the current rotation
+            const targetSpeed = Math.max(95, Math.min(CRUISE_SPEED, state.velocity || CRUISE_SPEED));
+            state.velocity += (targetSpeed - state.velocity) * Math.min(1, dt * 5);
+            state.angle += state.velocity * dt;
+          } else {
+            // Critically-damped smooth spring settle onto the exact rest angle
+            const accel = remaining * 26 - state.velocity * 8.4;
+            state.velocity += accel * dt;
+            state.angle += state.velocity * dt;
+
+            if (Math.abs(state.settleTarget - state.angle) < 0.15 && Math.abs(state.velocity) < 0.8) {
+              state.angle = -14;
+              state.velocity = 0;
+              state.settleTarget = null;
+              state.rafId = null;
+              if (bodyRef.current) {
+                bodyRef.current.style.transform = "rotateX(8deg) rotateY(-14deg) translateY(0px)";
+              }
+              return;
+            }
+          }
+        }
+
+        if (bodyRef.current) {
+          const speedRatio = Math.min(1, Math.abs(state.velocity) / CRUISE_SPEED);
+          const rad = ((state.angle + 14) * Math.PI) / 180;
+          const rotX = 8 + Math.sin(rad) * 4.5 * speedRatio;
+          const floatY = -Math.abs(Math.sin(rad)) * 3 * speedRatio;
+          bodyRef.current.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${state.angle.toFixed(2)}deg) translateY(${floatY.toFixed(2)}px)`;
+        }
+
+        state.rafId = requestAnimationFrame(tick);
+      };
+
+      state.rafId = requestAnimationFrame(tick);
+    }
+  }, [isActive, index]);
+
+  useEffect(() => {
+    return () => {
+      if (animRef.current.rafId !== null) {
+        cancelAnimationFrame(animRef.current.rafId);
+        animRef.current.rafId = null;
+      }
+    };
+  }, []);
+
+  const depthLayers = [
+    { z: -3.5, filter: "brightness(0.45)", opacity: 0.72 },
+    { z: -2, filter: "brightness(0.6)", opacity: 0.82 },
+    { z: -0.5, filter: "brightness(0.78)", opacity: 0.9 },
+  ];
+
+  // Compute cursor position in the logo's 0..100 SVG coordinate space
+  let gradX = -500;
+  let gradY = -500;
+  let isTouchedByGlow = false;
+  if (isHovered && stageRef.current) {
+    const rect = stageRef.current.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      const dx = clientX - (rect.left + rect.width / 2);
+      const dy = clientY - (rect.top + rect.height / 2);
+      const dist = Math.hypot(dx, dy);
+      // Only light up the logo when the card's tighter cursor glow actually reaches it
+      if (dist < 220) {
+        isTouchedByGlow = true;
+        gradX = ((clientX - rect.left) / rect.width) * 100;
+        gradY = ((clientY - rect.top) / rect.height) * 100;
+      }
+    }
+  }
+
+  const cardGlowRgb = extractRgbColor(glowColor);
+
+  const renderImg = (className: string, style?: React.CSSProperties) =>
+    meta.darkSrc ? (
+      <>
+        <img
+          src={meta.src}
+          alt={meta.label}
+          loading="lazy"
+          decoding="async"
+          className={`${className} dark:hidden`}
+          style={style}
+        />
+        <img
+          src={meta.darkSrc}
+          alt={meta.label}
+          loading="lazy"
+          decoding="async"
+          className={`${className} hidden dark:block`}
+          style={style}
+        />
+      </>
+    ) : (
+      <img
+        src={meta.src}
+        alt={meta.label}
+        loading="lazy"
+        decoding="async"
+        className={className}
+        style={style}
+      />
+    );
+
+  return (
+    <span
+      ref={stageRef}
+      title={meta.label}
+      aria-label={meta.label}
+      className="platform-3d-stage relative inline-flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 select-none"
+    >
+      {/* 3D extruded emblem body driven by continuous angular physics */}
+      <span
+        ref={bodyRef}
+        className="platform-3d-body relative block w-full h-full"
+      >
+        {/* Back Z-extrusion depth slices for real 3D thickness while spinning */}
+        {depthLayers.map((layer) => (
+          <span
+            key={layer.z}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 block"
+            style={{
+              transform: `translateZ(${layer.z}px)`,
+              opacity: layer.opacity,
+            }}
+          >
+            {renderImg("w-full h-full object-contain", { filter: layer.filter })}
+          </span>
+        ))}
+
+        {/* Front face + alpha-masked directional crescent shine triggered only where the card's cursor glow touches it */}
+        <span
+          className="absolute inset-0 block"
+          style={{ transform: "translateZ(2px)" }}
+        >
+          {renderImg(
+            "w-full h-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.18)] dark:drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)]"
+          )}
+
+          {isTouchedByGlow && (
+            <svg
+              viewBox="0 0 100 100"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 w-full h-full mix-blend-screen dark:mix-blend-plus-lighter"
+            >
+              <defs>
+                <mask
+                  id={maskId}
+                  maskUnits="userSpaceOnUse"
+                  x="0"
+                  y="0"
+                  width="100"
+                  height="100"
+                  style={{ maskType: "alpha" }}
+                >
+                  <image
+                    href={meta.src}
+                    x="0"
+                    y="0"
+                    width="100"
+                    height="100"
+                    preserveAspectRatio="xMidYMid meet"
+                    style={{ filter: "brightness(0) invert(1)" }}
+                  />
+                </mask>
+                <radialGradient
+                  id={gradId}
+                  gradientUnits="userSpaceOnUse"
+                  cx={gradX}
+                  cy={gradY}
+                  r="220"
+                >
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
+                  <stop offset="22%" stopColor="#ffffff" stopOpacity="0.72" />
+                  <stop offset="46%" stopColor={cardGlowRgb} stopOpacity="0.85" />
+                  <stop offset="72%" stopColor={cardGlowRgb} stopOpacity="0.18" />
+                  <stop offset="100%" stopColor={cardGlowRgb} stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <rect
+                x="0"
+                y="0"
+                width="100"
+                height="100"
+                fill={`url(#${gradId})`}
+                mask={`url(#${maskId})`}
+              />
+            </svg>
+          )}
+        </span>
+      </span>
+    </span>
+  );
+}
+
 function ProjectSpotlightCard({
   children,
   className = "",
@@ -2616,7 +2960,7 @@ function ProjectSpotlightCard({
   onClick?: () => void;
   onMouseEnter?: () => void;
 }) {
-  const [mousePos, setMousePos] = useState({ x: -1000, y: -1000 });
+  const [mousePos, setMousePos] = useState({ x: -1000, y: -1000, clientX: -1000, clientY: -1000 });
   const [isHovered, setIsHovered] = useState(false);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -2624,33 +2968,149 @@ function ProjectSpotlightCard({
     setMousePos({
       x: e.clientX - rect.left,
       y: e.clientY - rect.top,
+      clientX: e.clientX,
+      clientY: e.clientY,
     });
   };
 
   return (
-    <div
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => {
-        setIsHovered(true);
-        if (onMouseEnter) onMouseEnter();
-      }}
-      onMouseLeave={() => {
-        setIsHovered(false);
-        setMousePos({ x: -1000, y: -1000 });
-      }}
-      onClick={onClick}
-      className={`group relative rounded-3xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 transition-all duration-500 ease-out hover:-translate-y-2.5 hover:shadow-[0_28px_60px_-15px_rgba(0,0,0,0.2)] dark:hover:shadow-[0_32px_75px_-15px_rgba(0,0,0,0.8)] ${hoverBorderClass} overflow-hidden flex flex-col ${className}`}
+    <ProjectSpotlightContext.Provider
+      value={{ clientX: mousePos.clientX, clientY: mousePos.clientY, isHovered, glowColor }}
     >
-      {/* Per-project theme-matched hover spotlight glow */}
       <div
-        className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-        style={{
-          background: isHovered
-            ? `radial-gradient(650px circle at ${mousePos.x}px ${mousePos.y}px, ${glowColor}, transparent 72%)`
-            : "none",
+        onMouseMove={handleMouseMove}
+        onMouseEnter={() => {
+          setIsHovered(true);
+          if (onMouseEnter) onMouseEnter();
         }}
-      />
-      {children}
+        onMouseLeave={() => {
+          setIsHovered(false);
+          setMousePos({ x: -1000, y: -1000, clientX: -1000, clientY: -1000 });
+        }}
+        onClick={onClick}
+        className={`group relative rounded-3xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 transition-all duration-500 ease-out hover:-translate-y-2.5 hover:shadow-[0_28px_60px_-15px_rgba(0,0,0,0.2)] dark:hover:shadow-[0_32px_75px_-15px_rgba(0,0,0,0.8)] ${hoverBorderClass} overflow-hidden flex flex-col ${className}`}
+      >
+        {/* Per-project single seamless spotlight with natural inverse-square light falloff */}
+        <div
+          className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 dark:mix-blend-screen"
+          style={{
+            background: isHovered
+              ? `radial-gradient(340px circle at ${mousePos.x}px ${mousePos.y}px, ${withRgbaAlpha(glowColor, 0.32)} 0%, ${withRgbaAlpha(glowColor, 0.21)} 16%, ${withRgbaAlpha(glowColor, 0.11)} 34%, ${withRgbaAlpha(glowColor, 0.04)} 56%, ${withRgbaAlpha(glowColor, 0.01)} 76%, transparent 100%)`
+              : "none",
+          }}
+        />
+        {children}
+      </div>
+    </ProjectSpotlightContext.Provider>
+  );
+}
+
+function ProjectVisualStage({
+  project,
+  isEven,
+  onClick,
+}: {
+  project: any;
+  isEven: boolean;
+  onClick: () => void;
+}) {
+  const isTouchOrMobile = useIsTouchOrMobile();
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [isMobileInView, setIsMobileInView] = useState(false);
+
+  useEffect(() => {
+    if (!isTouchOrMobile) {
+      setIsMobileInView(false);
+      return;
+    }
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    // Trigger only when the cover stage itself enters the middle viewport band (not when the top of the card first peeks in)
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsMobileInView(entry.isIntersecting);
+      },
+      { rootMargin: "-15% 0px -28% 0px", threshold: 0.35 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isTouchOrMobile]);
+
+  const active = isTouchOrMobile && isMobileInView;
+
+  return (
+    <div
+      ref={stageRef}
+      onClick={onClick}
+      className={`lg:col-span-5 relative aspect-[16/11] sm:aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-950 cursor-pointer flex items-center justify-center p-4 border border-border/60 dark:border-white/10 ${
+        active ? "shadow-2xl" : ""
+      } group-hover:shadow-2xl transition-all ${!isEven ? "lg:order-1" : "lg:order-2"}`}
+    >
+      {/* Atmospheric Blurred Backdrop */}
+      {project.coverImage ? (
+        <img
+          src={project.coverImage}
+          alt={`${project.title} atmospheric background UI`}
+          loading="lazy"
+          decoding="async"
+          className={`absolute inset-0 w-full h-full object-cover blur-[2px] opacity-65 ${
+            active ? "scale-110" : "scale-105"
+          } group-hover:scale-110 transition-transform duration-700 ease-out`}
+        />
+      ) : (
+        <div className={`absolute inset-0 bg-gradient-to-tr ${project.gradient} opacity-20`} />
+      )}
+      <div className="absolute inset-0 bg-black/25" />
+
+      {/* Foreground Device Chassis */}
+      {project.deviceType === "browser" ? (
+        /* Desktop Browser Mockup for Web Apps */
+        <div
+          className={`relative z-10 w-[94%] sm:w-[90%] rounded-xl overflow-hidden shadow-2xl border border-white/20 bg-slate-950 transform ${
+            active ? "scale-105" : ""
+          } group-hover:scale-105 transition-all duration-500 ease-out`}
+        >
+          <div className="h-6 sm:h-7 bg-slate-900/95 px-3 flex items-center justify-between border-b border-white/10">
+            <div className="flex items-center gap-1.5">
+              <div className="w-2 h-2 rounded-full bg-rose-500/80" />
+              <div className="w-2 h-2 rounded-full bg-amber-500/80" />
+              <div className="w-2 h-2 rounded-full bg-emerald-500/80" />
+            </div>
+            <span className="text-[10px] text-slate-400 font-mono truncate max-w-[180px]">
+              {project.title.toLowerCase().replace(/\s+/g, "-")}.web
+            </span>
+            <div className="w-6" />
+          </div>
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-black">
+            <img
+              src={project.previewScreen || project.coverImage}
+              alt={`${project.title} live interface preview`}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover object-top"
+            />
+          </div>
+        </div>
+      ) : (
+        /* Sleek 3D Phone Chassis for Native Mobile Apps */
+        <div
+          className={`relative z-10 w-[140px] sm:w-[165px] md:w-[175px] aspect-[9/18.5] rounded-[2rem] p-[5px] bg-gradient-to-b from-slate-600 via-slate-800 to-slate-950 shadow-2xl border border-white/20 transform ${
+            active ? "rotate-0 scale-105" : isEven ? "-rotate-3" : "rotate-3"
+          } group-hover:rotate-0 group-hover:scale-105 transition-all duration-500 ease-out`}
+        >
+          <div className="w-full h-full rounded-[1.7rem] overflow-hidden bg-black relative">
+            <img
+              src={project.previewScreen || project.coverImage}
+              alt={`${project.title} live mobile application preview`}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover object-top"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-transparent" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -2663,6 +3123,7 @@ function Projects() {
     {
       title: "ApplyTrack",
       tag: "Career & Job Hunt Cache",
+      platforms: ["android", "web"] as PlatformKey[],
       tagStyles: {
         bg: "bg-slate-600/10 dark:bg-slate-300/15",
         border: "border-slate-600/30 dark:border-slate-400/30",
@@ -2694,6 +3155,7 @@ function Projects() {
     {
       title: "SmartLedger",
       tag: "Finance & AI Analytics",
+      platforms: ["android"] as PlatformKey[],
       tagStyles: {
         bg: "bg-teal-500/10 dark:bg-teal-500/15",
         border: "border-teal-500/30",
@@ -2718,6 +3180,7 @@ function Projects() {
     {
       title: "Healthcare App",
       tag: "HealthTech & Telemedicine",
+      platforms: ["flutter"] as PlatformKey[],
       tagStyles: {
         bg: "bg-[#0A66C2]/10 dark:bg-[#0A66C2]/20",
         border: "border-[#0A66C2]/30 dark:border-[#3898EC]/35",
@@ -2742,6 +3205,7 @@ function Projects() {
     {
       title: "Shopping App",
       tag: "Mobile Commerce & Sync",
+      platforms: ["flutter"] as PlatformKey[],
       tagStyles: {
         bg: "bg-[#1B3750]/10 dark:bg-[#6B93B8]/15",
         border: "border-[#1B3750]/30 dark:border-[#6B93B8]/35",
@@ -2766,6 +3230,7 @@ function Projects() {
     {
       title: "Trading App",
       tag: "FinTech & Market Terminal",
+      platforms: ["flutter"] as PlatformKey[],
       tagStyles: {
         bg: "bg-[#2563EB]/10 dark:bg-[#2F68F6]/15",
         border: "border-[#2563EB]/30 dark:border-[#2F68F6]/35",
@@ -2790,6 +3255,7 @@ function Projects() {
     {
       title: "PulseGrid",
       tag: "Offline-First & Field Ops",
+      platforms: ["flutter"] as PlatformKey[],
       tagStyles: {
         bg: "bg-[#CA8A04]/10 dark:bg-[#CA8A04]/20",
         border: "border-[#CA8A04]/30 dark:border-[#EAB308]/35",
@@ -2814,6 +3280,7 @@ function Projects() {
     {
       title: "AI Bill Optimizer",
       tag: "Energy Intelligence · FYP",
+      platforms: ["web"] as PlatformKey[],
       tagStyles: {
         bg: "bg-emerald-500/10 dark:bg-emerald-500/15",
         border: "border-emerald-500/30",
@@ -2993,36 +3460,53 @@ function Projects() {
                         !isEven ? "lg:order-2" : "lg:order-1"
                       }`}
                     >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-                            p.tagStyles?.bg || "bg-primary/10"
-                          } ${p.tagStyles?.text || "text-primary"} ${
-                            p.tagStyles?.border || "border-primary/20"
-                          }`}
-                        >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full animate-pulse ${
-                              p.tagStyles?.dot || "bg-primary"
-                            }`}
-                          />
-                          {p.tag}
-                        </span>
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="space-y-4 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
+                                p.tagStyles?.bg || "bg-primary/10"
+                              } ${p.tagStyles?.text || "text-primary"} ${
+                                p.tagStyles?.border || "border-primary/20"
+                              }`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full animate-pulse ${
+                                  p.tagStyles?.dot || "bg-primary"
+                                }`}
+                              />
+                              {p.tag}
+                            </span>
+                          </div>
+
+                          <h3
+                            onClick={() => {
+                              setProjectNavDir(0);
+                              setSelectedProject(p);
+                              logAnalyticsEvent("project_click", { project_title: p.title, link_type: "details" });
+                            }}
+                            className={`text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-foreground ${
+                              p.tagStyles?.titleHover || "hover:text-primary"
+                            } cursor-pointer transition-colors`}
+                          >
+                            {p.title}
+                          </h3>
+                        </div>
+
+                        {p.platforms && p.platforms.length > 0 && (
+                          <div className="flex items-center gap-3 sm:gap-3.5 pt-1 pr-1 shrink-0">
+                            {p.platforms.map((platformKey, pIdx) => (
+                              <PlatformLogoIcon
+                                key={platformKey}
+                                platformKey={platformKey}
+                                index={pIdx}
+                              />
+                            ))}
+                          </div>
+                        )}
                       </div>
 
-                      <div>
-                        <h3
-                          onClick={() => {
-                            setProjectNavDir(0);
-                            setSelectedProject(p);
-                            logAnalyticsEvent("project_click", { project_title: p.title, link_type: "details" });
-                          }}
-                          className={`text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-foreground ${
-                            p.tagStyles?.titleHover || "hover:text-primary"
-                          } cursor-pointer transition-colors`}
-                        >
-                          {p.title}
-                        </h3>
+                      <div className="-mt-2">
                         {/* Mobile concise description (< lg screens) */}
                         <p className="mt-3 text-muted-foreground text-sm sm:text-base leading-relaxed lg:hidden">
                           {p.desc}
@@ -3069,75 +3553,15 @@ function Projects() {
                     </div>
 
                     {/* 3D Depth Visual Showcase Stage */}
-                    <div
+                    <ProjectVisualStage
+                      project={p}
+                      isEven={isEven}
                       onClick={() => {
                         setProjectNavDir(0);
                         setSelectedProject(p);
                         logAnalyticsEvent("project_click", { project_title: p.title, link_type: "details" });
                       }}
-                      className={`lg:col-span-5 relative aspect-[16/11] sm:aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-950 cursor-pointer flex items-center justify-center p-4 border border-border/60 dark:border-white/10 group-hover:shadow-2xl transition-all ${
-                        !isEven ? "lg:order-1" : "lg:order-2"
-                      }`}
-                    >
-                      {/* Atmospheric Blurred Backdrop */}
-                      {p.coverImage ? (
-                        <img
-                          src={p.coverImage}
-                          alt={`${p.title} atmospheric background UI`}
-                          loading="lazy"
-                          decoding="async"
-                          className="absolute inset-0 w-full h-full object-cover blur-[2px] opacity-65 scale-105 group-hover:scale-110 transition-transform duration-700 ease-out"
-                        />
-                      ) : (
-                        <div className={`absolute inset-0 bg-gradient-to-tr ${p.gradient} opacity-20`} />
-                      )}
-                      <div className="absolute inset-0 bg-black/25" />
-
-                      {/* Foreground Device Chassis */}
-                      {p.deviceType === "browser" ? (
-                        /* Desktop Browser Mockup for Web Apps */
-                        <div className="relative z-10 w-[94%] sm:w-[90%] rounded-xl overflow-hidden shadow-2xl border border-white/20 bg-slate-950 transform group-hover:scale-105 transition-all duration-500 ease-out">
-                          <div className="h-6 sm:h-7 bg-slate-900/95 px-3 flex items-center justify-between border-b border-white/10">
-                            <div className="flex items-center gap-1.5">
-                              <div className="w-2 h-2 rounded-full bg-rose-500/80" />
-                              <div className="w-2 h-2 rounded-full bg-amber-500/80" />
-                              <div className="w-2 h-2 rounded-full bg-emerald-500/80" />
-                            </div>
-                            <span className="text-[10px] text-slate-400 font-mono truncate max-w-[180px]">
-                              {p.title.toLowerCase().replace(/\s+/g, "-")}.web
-                            </span>
-                            <div className="w-6" />
-                          </div>
-                          <div className="relative aspect-[16/10] w-full overflow-hidden bg-black">
-                            <img
-                              src={p.previewScreen || p.coverImage}
-                              alt={`${p.title} live interface preview`}
-                              loading="lazy"
-                              decoding="async"
-                              className="w-full h-full object-cover object-top"
-                            />
-                          </div>
-                        </div>
-                      ) : (
-                        /* Sleek 3D Phone Chassis for Native Mobile Apps */
-                        <div
-                          className={`relative z-10 w-[140px] sm:w-[165px] md:w-[175px] aspect-[9/18.5] rounded-[2rem] p-[5px] bg-gradient-to-b from-slate-600 via-slate-800 to-slate-950 shadow-2xl border border-white/20 transform ${
-                            isEven ? "-rotate-3" : "rotate-3"
-                          } group-hover:rotate-0 group-hover:scale-105 transition-all duration-500 ease-out`}
-                        >
-                          <div className="w-full h-full rounded-[1.7rem] overflow-hidden bg-black relative">
-                            <img
-                              src={p.previewScreen || p.coverImage}
-                              alt={`${p.title} live mobile application preview`}
-                              loading="lazy"
-                              decoding="async"
-                              className="w-full h-full object-cover object-top"
-                            />
-                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-transparent" />
-                          </div>
-                        </div>
-                      )}
-                    </div>
+                    />
                   </div>
                 </ProjectSpotlightCard>
               </motion.div>
