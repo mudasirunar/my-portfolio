@@ -11,7 +11,6 @@ import {
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
-import favicon from "../assets/favicon.png";
 import { logAnalyticsEvent } from "../lib/firebase";
 
 function NotFoundComponent() {
@@ -93,12 +92,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "icon",
+        href: "/favicon.ico",
+        sizes: "48x48",
+      },
+      {
+        rel: "icon",
         type: "image/png",
-        href: favicon,
+        sizes: "192x192",
+        href: "/favicon.png",
       },
       {
         rel: "apple-touch-icon",
-        href: favicon,
+        sizes: "180x180",
+        href: "/apple-touch-icon.png",
       },
       {
         rel: "canonical",
