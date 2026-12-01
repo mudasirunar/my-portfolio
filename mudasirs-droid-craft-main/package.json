@@ -4,9 +4,8 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "prebuild": "node scripts/generate-sitemap.js",
     "dev": "vite dev",
-    "build": "vite build",
+    "build": "node scripts/generate-sitemap.js && vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "optimize-images": "python3 scripts/optimize-images.py",

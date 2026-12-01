@@ -73,10 +73,10 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    title: "Mudasir Ali — Software Engineer | Android, Flutter & Web",
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: "Mudasir Ali | Portfolio" },
       { name: "description", content: "Mudasir Ali is a Software Engineer specializing in high-performance Android (Kotlin, Jetpack Compose), Flutter, and full-stack web apps in Karachi, Pakistan." },
       { name: "author", content: "Mudasir Ali" },
       { name: "keywords", content: "Mudasir Ali, Software Engineer, Android Developer, Flutter Developer, iOS Developer, Mobile App Developer, Web Developer, Kotlin, Jetpack Compose, Swift, React, Vite, Karachi, Pakistan, mudasir.tech" },
@@ -131,14 +131,46 @@ function RootShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+const SECTION_TITLES: Record<string, string> = {
+  home: "Mudasir Ali | Portfolio",
+  hero: "Mudasir Ali | Portfolio",
+  about: "About | Mudasir Ali",
+  skills: "Skills | Mudasir Ali",
+  services: "Services | Mudasir Ali",
+  projects: "Projects | Mudasir Ali",
+  experience: "Experience | Mudasir Ali",
+  contact: "Contact | Mudasir Ali",
+};
+
+function getTitleForHash(rawHash: string): string {
+  const key = rawHash.replace(/^#/, "").trim().toLowerCase();
+  if (!key) return "Mudasir Ali | Portfolio";
+  if (SECTION_TITLES[key]) return SECTION_TITLES[key];
+  const formatted = key
+    .split(/[-_]+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+  return formatted ? `${formatted} | Mudasir Ali` : "Mudasir Ali | Portfolio";
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const location = useLocation();
 
   useEffect(() => {
+    const syncTitle = () => {
+      document.title = getTitleForHash(window.location.hash);
+    };
+    syncTitle();
+    window.addEventListener("hashchange", syncTitle);
+    return () => window.removeEventListener("hashchange", syncTitle);
+  }, [location.pathname, location.hash]);
+
+  useEffect(() => {
     logAnalyticsEvent("page_view", {
       page_path: location.pathname,
-      page_title: typeof document !== "undefined" ? document.title : "Portfolio",
+      page_title: typeof document !== "undefined" ? document.title : "Mudasir Ali | Portfolio",
     });
   }, [location.pathname]);
 

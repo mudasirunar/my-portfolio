@@ -5,8 +5,8 @@ import profileImg from "../assets/profile.webp";
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    title: "Mudasir Ali — Software Engineer | Android, Flutter & Web",
     meta: [
+      { title: "Mudasir Ali | Portfolio" },
       { name: "description", content: "Mudasir Ali is a Software Engineer specializing in high-performance Android (Kotlin, Jetpack Compose), Flutter, and full-stack web apps in Karachi, Pakistan." },
       { name: "keywords", content: "Mudasir Ali, Mudasir, Software Engineer, Android Developer, Flutter Developer, iOS Developer, Mobile App Developer, Web Developer, Kotlin, Jetpack Compose, Swift, React, Vite, Karachi, Pakistan, mudasir.tech, Portfolio" },
       { name: "author", content: "Mudasir Ali" },

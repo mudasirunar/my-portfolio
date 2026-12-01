@@ -6,14 +6,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(__dirname, "../public");
 const sitemapPath = path.join(publicDir, "sitemap.xml");
 
-// Automatically set to today's date in YYYY-MM-DD ISO format
-const currentDate = new Date().toISOString().split("T")[0];
+// Automatically set to the exact deploy timestamp in W3C ISO 8601 format (YYYY-MM-DDTHH:MM:SSZ)
+const lastMod = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 
 const sitemapContent = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mudasir.tech/</loc>
-    <lastmod>${currentDate}</lastmod>
+    <lastmod>${lastMod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -21,4 +21,4 @@ const sitemapContent = `<?xml version="1.0" encoding="UTF-8"?>
 `;
 
 fs.writeFileSync(sitemapPath, sitemapContent, "utf8");
-console.log(`[sitemap] Automatically updated sitemap.xml with lastmod: ${currentDate}`);
+console.log(`[sitemap] Automatically updated sitemap.xml with lastmod: ${lastMod}`);
