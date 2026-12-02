@@ -1,5 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { unlockThemeAudio } from "@/lib/themeSound";
+import {
+  unlockThemeAudio,
+  playWirePayoutTick,
+  updateWireRetractSound,
+  stopWireRetractSound,
+} from "@/lib/themeSound";
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -70,6 +75,9 @@ export function HangingThemeBulb({
     baseRestUpperLen: 96,
     slackHoldElapsed: 0,
     retracting: false,
+    retractInitialSlack: 0,
+    retractElapsed: 0,
+    payoutAccum: 0,
     // Dynamic catenary belly control-point physics (silky smooth U-curve, zero Verlet zig-zag!)
     midX: 0,
     midY: 40,
@@ -315,9 +323,19 @@ export function HangingThemeBulb({
       // 2. ONE CONSERVED CABLE SYSTEM (totalCableLen = upperLen + currentTailLen)
       const minRequiredTotal = straightUpperDist + currentTailLen;
       if (s.totalCableLen < minRequiredTotal) {
+        const deltaPaidOut = minRequiredTotal - s.totalCableLen;
         s.totalCableLen = minRequiredTotal;
-        s.retracting = false;
+        if (s.retracting) {
+          s.retracting = false;
+          stopWireRetractSound(false);
+        }
         s.slackHoldElapsed = 0;
+        s.payoutAccum += deltaPaidOut;
+        if (s.payoutAccum >= 8) {
+          const extraNow = Math.max(0, s.totalCableLen - (s.baseRestUpperLen + s.tailRestLen));
+          playWirePayoutTick(deltaPaidOut / dt, extraNow / 140);
+          s.payoutAccum = 0;
+        }
       }
 
       let liveUpperLen = Math.max(straightUpperDist, s.totalCableLen - currentTailLen);
@@ -363,25 +381,42 @@ export function HangingThemeBulb({
       s.jointDipVy += dipAx * dt;
       s.jointDipY += s.jointDipVy * dt;
 
-      // 4. Motorized ceiling retractor (~1s hold while loose loop hangs, then reels smoothly up)
+      // 4. Motorized ceiling retractor (~1s hold while loose loop hangs, then reels dynamically:
+      //    short wires -> calm & unhurried; long wires -> slow torque start, accelerates briskly, eases down)
       if (!s.dragging && excessSlack > 1.5) {
         if (!s.retracting) {
           s.slackHoldElapsed += dt;
           if (s.slackHoldElapsed >= SLACK_HOLD_SECONDS) {
             s.retracting = true;
+            s.retractInitialSlack = excessSlack;
+            s.retractElapsed = 0;
           }
         }
         if (s.retracting) {
-          const reelSpeed = Math.min(185, Math.max(48, excessSlack * 2.35));
+          s.retractElapsed += dt;
+          const lengthFactor = Math.max(0, Math.min(1, (s.retractInitialSlack - 14) / 100));
+          // Long wire ramps smoothly from slow start (0.38x) to full brisk pull (1.0x) over 0.28s;
+          // short wire stays calm and steady (unhurried low speed)
+          const startRamp = 0.38 + 0.62 * Math.min(1, s.retractElapsed / (0.18 + lengthFactor * 0.16));
+          const maxCruise = 58 + lengthFactor * 165;
+          const rawSpeed = Math.min(maxCruise, Math.max(36, excessSlack * (1.75 + lengthFactor * 1.15)));
+          const reelSpeed = rawSpeed * startRamp;
+
           s.totalCableLen = Math.max(targetRestTotal, s.totalCableLen - reelSpeed * dt);
           liveUpperLen = Math.max(straightUpperDist, s.totalCableLen - currentTailLen);
+          updateWireRetractSound(reelSpeed, Math.max(0, liveUpperLen - targetRestUpper), s.retractInitialSlack);
+
           if (s.totalCableLen <= targetRestTotal + 0.35) {
             s.totalCableLen = targetRestTotal;
             s.retracting = false;
             s.slackHoldElapsed = 0;
+            stopWireRetractSound(true);
           }
         }
       } else if (!s.dragging) {
+        if (s.retracting) {
+          stopWireRetractSound(false);
+        }
         s.retracting = false;
         s.slackHoldElapsed = 0;
       }
@@ -507,8 +542,17 @@ export function HangingThemeBulb({
     if (minTotal > s.totalCableLen) {
       const pullDelta = minTotal - s.totalCableLen;
       s.totalCableLen = minTotal;
-      s.retracting = false;
+      if (s.retracting) {
+        s.retracting = false;
+        stopWireRetractSound(false);
+      }
       s.slackHoldElapsed = 0;
+      s.payoutAccum += pullDelta;
+      if (s.payoutAccum >= 9) {
+        const extraNow = Math.max(0, s.totalCableLen - (s.baseRestUpperLen + s.tailRestLen));
+        playWirePayoutTick(pullDelta * 60, extraNow / 160);
+        s.payoutAccum = 0;
+      }
       if (!s.dragging) {
         s.bvy -= Math.min(28, pullDelta * 3.2);
       }
@@ -516,6 +560,9 @@ export function HangingThemeBulb({
       Math.abs(deltaWrapX) > 0.35 &&
       s.totalCableLen - currentTailLen > Math.max(straightUpperDist, s.baseRestUpperLen) + 6
     ) {
+      if (s.retracting) {
+        stopWireRetractSound(false);
+      }
       s.retracting = false;
       s.slackHoldElapsed = 0;
     }
@@ -551,7 +598,27 @@ export function HangingThemeBulb({
     }
 
     const onResize = () => syncFromNavbar();
+    const onFirstUserGesture = () => {
+      unlockThemeAudio();
+    };
+    const onGlobalPointerEnd = (ev: PointerEvent) => {
+      const s = stateRef.current;
+      if (s.dragging && (s.pointerId === -1 || ev.pointerId === s.pointerId)) {
+        completeActiveDrag(true);
+      }
+    };
+    const onWindowBlur = () => {
+      if (stateRef.current.dragging) {
+        completeActiveDrag(false);
+      }
+    };
+
     window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("click", onFirstUserGesture, { passive: true, once: true });
+    window.addEventListener("keydown", onFirstUserGesture, { passive: true, once: true });
+    window.addEventListener("pointerup", onGlobalPointerEnd, { passive: true });
+    window.addEventListener("pointercancel", onGlobalPointerEnd, { passive: true });
+    window.addEventListener("blur", onWindowBlur);
     window.visualViewport?.addEventListener("resize", onResize);
 
     const resizeObserver =
@@ -566,7 +633,13 @@ export function HangingThemeBulb({
       if (syncRef) {
         syncRef.current = null;
       }
+      stopWireRetractSound(false);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("click", onFirstUserGesture);
+      window.removeEventListener("keydown", onFirstUserGesture);
+      window.removeEventListener("pointerup", onGlobalPointerEnd);
+      window.removeEventListener("pointercancel", onGlobalPointerEnd);
+      window.removeEventListener("blur", onWindowBlur);
       window.visualViewport?.removeEventListener("resize", onResize);
       resizeObserver?.disconnect();
       if (stateRef.current.rafId !== null) {
@@ -575,6 +648,56 @@ export function HangingThemeBulb({
       }
     };
   }, []);
+
+  const completeActiveDrag = (allowToggle: boolean) => {
+    const s = stateRef.current;
+    if (!s.dragging) return;
+
+    const activePid = s.pointerId;
+    const currentTailLen = Math.hypot(s.bx, s.by);
+    const stretch = currentTailLen - s.tailRestLen;
+    const isClick = s.maxDragDist < 7;
+    const isPulledPastThreshold = stretch >= PULL_THRESHOLD;
+
+    s.dragging = false;
+    s.pointerId = -1;
+    setIsDragging(false);
+    setIsPullArmed(false);
+
+    const el = bulbGroupRef.current;
+    if (el && activePid !== -1) {
+      try {
+        if (el.hasPointerCapture(activePid)) {
+          el.releasePointerCapture(activePid);
+        }
+      } catch {
+        // Ignore if capture was already released by browser
+      }
+    }
+
+    if (stretch > 6) {
+      s.slackHoldElapsed = 0;
+      s.retracting = false;
+      // Organic downward & outward release kick to the loose hanging loop & bottom wrap joint
+      s.midVy += Math.min(220, stretch * 3.5);
+      s.midVx += s.bx >= 0 ? -45 : 45;
+      s.jointDipVy += Math.min(55, stretch * 0.9);
+    }
+
+    unlockThemeAudio();
+
+    if (allowToggle) {
+      if (isClick) {
+        s.bvy = 185;
+        s.bvx = isDark ? 55 : -55;
+        onToggleRef.current(getBulbScreenCenter());
+      } else if (isPulledPastThreshold) {
+        onToggleRef.current(getBulbScreenCenter());
+      }
+    }
+
+    ensurePhysicsRunning();
+  };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
@@ -588,20 +711,34 @@ export function HangingThemeBulb({
     s.dragStartX = s.bx;
     s.dragStartY = s.by;
     s.maxDragDist = 0;
+    if (s.retracting) {
+      stopWireRetractSound(false);
+    }
     s.retracting = false;
     s.slackHoldElapsed = 0;
+    s.payoutAccum = 0;
     s.bvx = 0;
     s.bvy = 0;
 
     setIsDragging(true);
     setIsPullArmed(false);
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Fallback handled by window pointerup/pointercancel listeners
+    }
     ensurePhysicsRunning();
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const s = stateRef.current;
     if (!s.dragging || e.pointerId !== s.pointerId) return;
+
+    // Safety guard: if mouse button was released outside window without pointerup, unstick immediately
+    if (e.pointerType === "mouse" && e.buttons === 0) {
+      completeActiveDrag(false);
+      return;
+    }
 
     const dx = e.clientX - s.startClientX;
     const dy = e.clientY - s.startClientY;
@@ -637,41 +774,7 @@ export function HangingThemeBulb({
   const finishDrag = (e: React.PointerEvent<HTMLDivElement>) => {
     const s = stateRef.current;
     if (!s.dragging || e.pointerId !== s.pointerId) return;
-
-    const currentTailLen = Math.hypot(s.bx, s.by);
-    const stretch = currentTailLen - s.tailRestLen;
-    const isClick = s.maxDragDist < 7;
-    const isPulledPastThreshold = stretch >= PULL_THRESHOLD;
-
-    s.dragging = false;
-    s.pointerId = -1;
-    setIsDragging(false);
-    setIsPullArmed(false);
-
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-
-    if (stretch > 6) {
-      s.slackHoldElapsed = 0;
-      s.retracting = false;
-      // Organic downward & outward release kick to the loose hanging loop & bottom wrap joint
-      s.midVy += Math.min(220, stretch * 3.5);
-      s.midVx += s.bx >= 0 ? -45 : 45;
-      s.jointDipVy += Math.min(55, stretch * 0.9);
-    }
-
-    unlockThemeAudio();
-
-    if (isClick) {
-      s.bvy = 185;
-      s.bvx = isDark ? 55 : -55;
-      onToggleRef.current(getBulbScreenCenter());
-    } else if (isPulledPastThreshold) {
-      onToggleRef.current(getBulbScreenCenter());
-    }
-
-    ensurePhysicsRunning();
+    completeActiveDrag(e.type !== "pointercancel");
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -797,10 +900,17 @@ export function HangingThemeBulb({
         }
         aria-pressed={!isDark}
         title="Click or pull down & release to switch theme"
+        draggable={false}
+        onDragStart={(e) => e.preventDefault()}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
+        onLostPointerCapture={() => {
+          if (stateRef.current.dragging) {
+            completeActiveDrag(true);
+          }
+        }}
         onTouchStart={() => unlockThemeAudio()}
         onTouchEnd={() => unlockThemeAudio()}
         onKeyDown={handleKeyDown}
