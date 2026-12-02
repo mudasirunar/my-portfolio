@@ -240,7 +240,7 @@
 
 /* iOS 26 Liquid Glass desktop TabBar embedded cleanly inside the top Navbar capsule */
 .portfolio-nav-tabbar.lg-tab-bar {
-  --lg-tab-width: 78px;
+  --lg-tab-width: 74px;
   --lg-tab-height: 36px;
   --lg-tab-inset: 0px;
   --lg-thumb-inset: 0px;
@@ -279,4 +279,70 @@
 .portfolio-nav-tabbar .lg-tab-lensed {
   color: var(--primary);
   font-weight: 600;
+}
+
+/* Circular theme blast originating from the hanging light bulb (View Transitions API) */
+.theme-blast-active::view-transition-old(root),
+.theme-blast-active::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.theme-blast-active::view-transition-old(root) {
+  z-index: 1;
+}
+
+.theme-blast-active::view-transition-new(root) {
+  z-index: 9999;
+  animation: theme-circle-blast 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes theme-circle-blast {
+  from {
+    clip-path: circle(0px at var(--theme-blast-x, 95%) var(--theme-blast-y, 76px));
+  }
+  to {
+    clip-path: circle(var(--theme-blast-r, 150vmax) at var(--theme-blast-x, 95%) var(--theme-blast-y, 76px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-blast-active::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+/* Couple HangingThemeBulb lit/off state directly to html.dark so it never flickers on SSR/refresh */
+.bulb-lit-layer {
+  opacity: 1;
+  transition: opacity 200ms ease;
+}
+
+.bulb-off-layer {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.dark .bulb-lit-layer {
+  opacity: 0;
+}
+
+.dark .bulb-off-layer {
+  opacity: 1;
+}
+
+@keyframes bulb-tungsten-breath {
+  0%, 100% {
+    opacity: 0.88;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.bulb-living-aura {
+  transform-origin: 18px 30px;
+  animation: bulb-tungsten-breath 4.4s ease-in-out infinite;
 }

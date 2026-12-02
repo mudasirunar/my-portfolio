@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, createContext, useContext, useId } from "react";
+import { flushSync } from "react-dom";
 import emailjs from "@emailjs/browser";
 import { motion, AnimatePresence } from "framer-motion";
 import { TabBar } from "glisse";
@@ -7,7 +8,7 @@ import {
   Github, Linkedin, Mail, Phone, Download, ArrowRight, ArrowLeft, Code2, Smartphone,
   Database, Cloud, Cpu, Layers, GitBranch, Sparkles, Briefcase, GraduationCap,
   Palette, Zap, Brain, Send, MapPin, Bug, TestTube, X, ChevronLeft, ChevronRight, ExternalLink, Award,
-  Sun, Moon, Menu, ArrowUpRight, CheckCircle2, Loader2
+  Menu, ArrowUpRight, CheckCircle2, Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -18,6 +19,8 @@ import profileImg from "@/assets/profile.webp";
 import { generateAndDownloadResume } from "@/lib/generateResume";
 import { logAnalyticsEvent } from "@/lib/firebase";
 import { SiteBackground } from "@/components/SiteBackground";
+import { HangingThemeBulb } from "@/components/HangingThemeBulb";
+import { playSwitchSound } from "@/lib/themeSound";
 
 import anasLogo from "@/assets/exp-edu-cert-logos/anas_tech_logo.webp";
 import gitxolLogo from "@/assets/exp-edu-cert-logos/gitxol_logo.webp";
@@ -268,42 +271,6 @@ const NAV = [
   { id: "contact", label: "Contact" },
 ];
 
-function ThemeToggle({
-  isDark,
-  onToggle,
-}: {
-  isDark: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <button
-      onClick={onToggle}
-      type="button"
-      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className="relative w-9 h-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary overflow-hidden"
-    >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={isDark ? "dark" : "light"}
-          initial={{ y: -14, opacity: 0, rotate: -40, scale: 0.7 }}
-          animate={{ y: 0, opacity: 1, rotate: 0, scale: 1 }}
-          exit={{ y: 14, opacity: 0, rotate: 40, scale: 0.7 }}
-          whileHover={{ scale: 1.15, rotate: isDark ? 15 : -15 }}
-          whileTap={{ scale: 0.85 }}
-          transition={{ duration: 0.22, ease: "easeOut" }}
-          className="flex items-center justify-center"
-        >
-          {isDark ? (
-            <Sun className="w-4 h-4 text-amber-400" />
-          ) : (
-            <Moon className="w-4 h-4 text-blue-500" />
-          )}
-        </motion.div>
-      </AnimatePresence>
-    </button>
-  );
-}
-
 function Navbar() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isDark, setIsDark] = useState(() => {
@@ -338,20 +305,58 @@ function Navbar() {
     }
   }, []);
 
-  const toggleTheme = () => {
+  const toggleTheme = (origin?: { x: number; y: number }) => {
     const nextDark = !isDark;
     const root = document.documentElement;
-    root.classList.add("theme-switching");
-    setIsDark(nextDark);
-    if (nextDark) {
-      root.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      root.classList.remove("dark");
-      localStorage.setItem("theme", "light");
+
+    // Play crisp mechanical switch sound (autoplay-compliant via Web Audio API)
+    playSwitchSound(!nextDark);
+
+    const commitTheme = () => {
+      setIsDark(nextDark);
+      if (nextDark) {
+        root.classList.add("dark");
+        localStorage.setItem("theme", "dark");
+      } else {
+        root.classList.remove("dark");
+        localStorage.setItem("theme", "light");
+      }
+      applyThemeMeta(nextDark);
+    };
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const docWithVT = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    };
+
+    if (!reducedMotion && typeof docWithVT.startViewTransition === "function") {
+      const x = origin?.x ?? window.innerWidth - 64;
+      const y = origin?.y ?? 80;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      root.style.setProperty("--theme-blast-x", `${x.toFixed(1)}px`);
+      root.style.setProperty("--theme-blast-y", `${y.toFixed(1)}px`);
+      root.style.setProperty("--theme-blast-r", `${endRadius.toFixed(1)}px`);
+      root.classList.add("theme-blast-active", "theme-switching");
+
+      const transition = docWithVT.startViewTransition(() => {
+        flushSync(() => {
+          commitTheme();
+        });
+      });
+
+      transition.finished.finally(() => {
+        root.classList.remove("theme-blast-active", "theme-switching");
+      });
+      return;
     }
-    applyThemeMeta(nextDark);
-    // Force immediate synchronous style flush, then re-enable hover transitions on next frame
+
+    // Fallback for browsers without View Transitions or reduced motion preference
+    root.classList.add("theme-switching");
+    commitTheme();
     void window.getComputedStyle(root).opacity;
     requestAnimationFrame(() => {
       root.classList.remove("theme-switching");
@@ -377,6 +382,8 @@ function Navbar() {
   const navRef = useRef<HTMLElement | null>(null);
   const brandRef = useRef<HTMLAnchorElement | null>(null);
   const linksRef = useRef<HTMLDivElement | null>(null);
+  const wrapAnchorRef = useRef<HTMLDivElement | null>(null);
+  const bulbSyncRef = useRef<(() => void) | null>(null);
   const [activeSection, setActiveSection] = useState<string>("home");
   const isProgrammaticScrollRef = useRef<boolean>(false);
   const scrollSettleTimerRef = useRef<number | null>(null);
@@ -491,11 +498,14 @@ function Navbar() {
       const availableWidth = Math.min(1152, window.innerWidth - 32); // max-w-6xl minus header px-4
       const brandW = brandEl.offsetWidth;
       const linksW = linksEl.offsetWidth;
-      const toggleW = 36; // ThemeToggle button width
-      // Snug collapsed width: equal 22px breathing room on BOTH sides of the center links
-      const compactWidth = Math.min(availableWidth, brandW + linksW + toggleW + 84);
-      // Shift pill slightly left as it collapses so both sides close in equally while center links stay 100% stationary at screen center
-      const centerShift = compactWidth < availableWidth ? (brandW - toggleW) / 2 : 0;
+      // Thin cord wrap zone needs less horizontal space than Mudasir.tech so links have generous breathing room
+      const toggleW = wrapAnchorRef.current ? wrapAnchorRef.current.offsetWidth + 10 : 38;
+      // Snug collapsed width: equal breathing room on BOTH sides of the center links
+      const compactWidth = Math.min(availableWidth, brandW + linksW + toggleW + 64);
+      // Only apply center-lock counter-shift at lg+ where TabBar is absolutely centered
+      const isAbsoluteCentered = window.innerWidth >= 1024;
+      const centerShift =
+        isAbsoluteCentered && compactWidth < availableWidth ? (brandW - toggleW) / 2 : 0;
 
       return { availableWidth, compactWidth, centerShift };
     };
@@ -509,6 +519,7 @@ function Navbar() {
         navEl.style.maxWidth = "";
         navEl.style.transform = "";
         linksEl.style.transform = "";
+        bulbSyncRef.current?.();
         return;
       }
 
@@ -520,6 +531,7 @@ function Navbar() {
       navEl.style.maxWidth = `${width.toFixed(1)}px`;
       navEl.style.transform = shift > 0.05 ? `translateX(${(-shift).toFixed(2)}px)` : "";
       linksEl.style.transform = shift > 0.05 ? `translateX(${shift.toFixed(2)}px)` : "";
+      bulbSyncRef.current?.();
     };
 
     const step = (now: number) => {
@@ -606,10 +618,10 @@ function Navbar() {
             Mudasir.tech
           </a>
 
-          {/* Desktop iOS 26 Liquid Glass TabBar — draggable lens with text refraction, locked in exact horizontal center */}
+          {/* Desktop iOS 26 Liquid Glass TabBar — flex-balanced on md (zero overlap with Mudasir.tech), center-locked on lg+ */}
           <div
             ref={linksRef}
-            className="hidden md:flex items-center shrink-0 md:absolute md:left-1/2 md:-translate-x-1/2"
+            className="hidden md:flex items-center shrink-0 lg:absolute lg:left-1/2 lg:-translate-x-1/2"
           >
             <TabBar
               aria-label="Portfolio sections"
@@ -631,10 +643,8 @@ function Navbar() {
             />
           </div>
 
-          {/* Right Action Area: Theme Toggle & Mobile Menu Trigger */}
-          <div className="flex items-center gap-1.5 justify-end shrink-0">
-            <ThemeToggle isDark={isDark} onToggle={toggleTheme} />
-
+          {/* Right Action Area: Mobile Menu Trigger (left of wrapped bulb) + Dedicated Cord Wrap Zone */}
+          <div className="flex items-center gap-2 justify-end shrink-0">
             {/* Mobile Drawer Trigger Button */}
             <button
               onClick={() => setIsDrawerOpen(true)}
@@ -644,9 +654,25 @@ function Navbar() {
             >
               <Menu className="w-5 h-5" />
             </button>
+
+            {/* Dedicated wrap zone where the bulb cord coils once around the navbar */}
+            <div
+              ref={wrapAnchorRef}
+              aria-hidden="true"
+              className="w-8 md:w-7 h-9 shrink-0 pointer-events-none"
+            />
           </div>
         </nav>
       </header>
+
+      {/* Ceiling-to-Navbar Wrapped Interactive Hanging Bulb Theme Switcher */}
+      <HangingThemeBulb
+        isDark={isDark}
+        onToggle={toggleTheme}
+        navRef={navRef}
+        wrapAnchorRef={wrapAnchorRef}
+        syncRef={bulbSyncRef}
+      />
 
       {/* Mobile Drawer Sheet */}
       <AnimatePresence>
@@ -683,7 +709,7 @@ function Navbar() {
                 exit: { x: "100%", transition: { duration: 0.24, ease: [0.4, 0, 1, 1] } },
               }}
               style={{ willChange: "transform" }}
-              className="absolute inset-y-0 right-0 w-[80%] max-w-sm bg-card border-l border-border shadow-2xl p-6 flex flex-col justify-between"
+              className="absolute inset-y-0 right-0 w-[80%] max-w-sm bg-card border-l border-border shadow-2xl p-6 flex flex-col"
               role="dialog"
               aria-modal="true"
               aria-label="Navigation Drawer"
@@ -718,17 +744,6 @@ function Navbar() {
                     </li>
                   ))}
                 </ul>
-              </div>
-
-              {/* Drawer Footer with Theme Toggle */}
-              <div className="pt-4 border-t border-border/60 flex items-center justify-between">
-                <div>
-                  <div className="text-sm font-medium text-foreground">Theme</div>
-                  <div className="text-xs text-muted-foreground">
-                    {isDark ? "Dark mode active" : "Light mode active"}
-                  </div>
-                </div>
-                <ThemeToggle isDark={isDark} onToggle={toggleTheme} />
               </div>
             </motion.div>
           </motion.div>
@@ -3302,9 +3317,9 @@ function ProjectVisualStage({
     <div
       ref={stageRef}
       onClick={onClick}
-      className={`lg:col-span-5 relative aspect-[16/11] sm:aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-950 cursor-pointer flex items-center justify-center p-4 border border-border/60 dark:border-white/10 ${
+      className={`md:col-span-5 relative aspect-[16/11] sm:aspect-[16/9] md:aspect-[4/3] max-h-[340px] sm:max-h-[300px] md:max-h-none w-full rounded-2xl overflow-hidden bg-slate-950 cursor-pointer flex items-center justify-center p-4 border border-border/60 dark:border-white/10 ${
         active ? "shadow-2xl" : ""
-      } group-hover:shadow-2xl transition-all ${!isEven ? "lg:order-1" : "lg:order-2"}`}
+      } group-hover:shadow-2xl transition-all ${!isEven ? "md:order-1" : "md:order-2"}`}
     >
       {/* Atmospheric Blurred Backdrop */}
       {project.coverImage ? (
@@ -3326,7 +3341,7 @@ function ProjectVisualStage({
       {project.deviceType === "browser" ? (
         /* Desktop Browser Mockup for Web Apps */
         <div
-          className={`relative z-10 w-[94%] sm:w-[90%] rounded-xl overflow-hidden shadow-2xl border border-white/20 bg-slate-950 transform ${
+          className={`relative z-10 w-[94%] sm:max-w-[380px] md:max-w-none md:w-[92%] lg:w-[90%] rounded-xl overflow-hidden shadow-2xl border border-white/20 bg-slate-950 transform ${
             active ? "scale-105" : ""
           } group-hover:scale-105 transition-all duration-500 ease-out`}
         >
@@ -3354,7 +3369,7 @@ function ProjectVisualStage({
       ) : (
         /* Sleek 3D Phone Chassis for Native Mobile Apps */
         <div
-          className={`relative z-10 w-[140px] sm:w-[165px] md:w-[175px] aspect-[9/18.5] rounded-[2rem] p-[5px] bg-gradient-to-b from-slate-600 via-slate-800 to-slate-950 shadow-2xl border border-white/20 transform ${
+          className={`relative z-10 w-[134px] sm:w-[126px] md:w-[144px] lg:w-[175px] aspect-[9/18.5] rounded-[2rem] p-[5px] bg-gradient-to-b from-slate-600 via-slate-800 to-slate-950 shadow-2xl border border-white/20 transform ${
             active ? "rotate-0 scale-105" : isEven ? "-rotate-3" : "rotate-3"
           } group-hover:rotate-0 group-hover:scale-105 transition-all duration-500 ease-out`}
         >
@@ -3714,11 +3729,11 @@ function Projects() {
                     }
                   }}
                 >
-                  <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                  <div className="grid md:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
                     {/* Story / Details Column */}
                     <div
-                      className={`lg:col-span-7 flex flex-col justify-center space-y-5 ${
-                        !isEven ? "lg:order-2" : "lg:order-1"
+                      className={`md:col-span-7 flex flex-col justify-center space-y-5 ${
+                        !isEven ? "md:order-2" : "md:order-1"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-4">
