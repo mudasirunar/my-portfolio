@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, createContext, useContext, useId } from "react";
-import { flushSync } from "react-dom";
+import { createPortal } from "react-dom";
 import emailjs from "@emailjs/browser";
 import { motion, AnimatePresence } from "framer-motion";
 import { TabBar } from "glisse";
@@ -306,22 +306,29 @@ function Navbar() {
   }, []);
 
   const toggleTheme = (origin?: { x: number; y: number }) => {
-    const nextDark = !isDark;
     const root = document.documentElement;
+    const nextDark = !root.classList.contains("dark");
 
     // Play crisp mechanical switch sound (autoplay-compliant via Web Audio API)
     playSwitchSound(!nextDark);
 
-    const commitTheme = () => {
+    const applyDomTheme = () => {
+      root.classList.toggle("dark", nextDark);
+      root.style.colorScheme = nextDark ? "dark" : "light";
+      root.dataset.theme = nextDark ? "dark" : "light";
+    };
+
+    const persistAndSyncState = () => {
       setIsDark(nextDark);
-      if (nextDark) {
-        root.classList.add("dark");
-        localStorage.setItem("theme", "dark");
-      } else {
-        root.classList.remove("dark");
-        localStorage.setItem("theme", "light");
+      try {
+        localStorage.setItem("theme", nextDark ? "dark" : "light");
+      } catch {
+        // Ignore storage quota / private mode errors
       }
-      applyThemeMeta(nextDark);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) {
+        meta.setAttribute("content", nextDark ? "#090C12" : "#F8FAFC");
+      }
     };
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -340,26 +347,34 @@ function Navbar() {
       root.style.setProperty("--theme-blast-x", `${x.toFixed(1)}px`);
       root.style.setProperty("--theme-blast-y", `${y.toFixed(1)}px`);
       root.style.setProperty("--theme-blast-r", `${endRadius.toFixed(1)}px`);
-      root.classList.add("theme-blast-active", "theme-switching");
+      root.classList.add("theme-blast-active");
 
-      const transition = docWithVT.startViewTransition(() => {
-        flushSync(() => {
-          commitTheme();
+      try {
+        const transition = docWithVT.startViewTransition(() => {
+          // Batch transition-suppression + .dark class into ONE single style pass (zero blocking React flushSync)
+          root.classList.add("theme-switching");
+          applyDomTheme();
         });
-      });
 
-      transition.finished.finally(() => {
+        requestAnimationFrame(persistAndSyncState);
+
+        transition.finished.finally(() => {
+          root.classList.remove("theme-blast-active", "theme-switching");
+        });
+        return;
+      } catch {
         root.classList.remove("theme-blast-active", "theme-switching");
-      });
-      return;
+      }
     }
 
     // Fallback for browsers without View Transitions or reduced motion preference
     root.classList.add("theme-switching");
-    commitTheme();
-    void window.getComputedStyle(root).opacity;
+    applyDomTheme();
+    persistAndSyncState();
     requestAnimationFrame(() => {
-      root.classList.remove("theme-switching");
+      requestAnimationFrame(() => {
+        root.classList.remove("theme-switching");
+      });
     });
   };
 
@@ -385,8 +400,17 @@ function Navbar() {
   const wrapAnchorRef = useRef<HTMLDivElement | null>(null);
   const bulbSyncRef = useRef<(() => void) | null>(null);
   const [activeSection, setActiveSection] = useState<string>("home");
+  const [isDesktopNav, setIsDesktopNav] = useState<boolean>(true);
   const isProgrammaticScrollRef = useRef<boolean>(false);
   const scrollSettleTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const updateNavMode = () => setIsDesktopNav(mq.matches);
+    updateNavMode();
+    mq.addEventListener("change", updateNavMode);
+    return () => mq.removeEventListener("change", updateNavMode);
+  }, []);
 
   const lockScrollSpyForNavigation = (targetId: string) => {
     isProgrammaticScrollRef.current = true;
@@ -411,17 +435,20 @@ function Navbar() {
     const updateActiveSection = () => {
       spyRaf = null;
       if (isProgrammaticScrollRef.current) return;
+      // Active section pill only renders in the md+ TabBar — skip layout reads on mobile phones
+      if (window.innerWidth < 768) return;
 
       const y = window.scrollY;
       if (y < 80) {
-        setActiveSection("home");
+        setActiveSection((prev) => (prev === "home" ? prev : "home"));
         return;
       }
 
       const nearBottom =
         window.innerHeight + y >= document.documentElement.scrollHeight - 40;
       if (nearBottom) {
-        setActiveSection(NAV[NAV.length - 1].id);
+        const lastId = NAV[NAV.length - 1].id;
+        setActiveSection((prev) => (prev === lastId ? prev : lastId));
         return;
       }
 
@@ -434,7 +461,7 @@ function Navbar() {
           current = item.id;
         }
       }
-      setActiveSection(current);
+      setActiveSection((prev) => (prev === current ? prev : current));
     };
 
     const onSpyScroll = () => {
@@ -488,12 +515,17 @@ function Navbar() {
     let currentProgress = targetProgress;
     let rafId: number | null = null;
     let lastTime = performance.now();
+    let cachedDims: { availableWidth: number; compactWidth: number; centerShift: number } | null =
+      null;
 
-    const getWidths = () => {
+    const measureWidths = () => {
       const navEl = navRef.current;
       const brandEl = brandRef.current;
       const linksEl = linksRef.current;
-      if (!navEl || !brandEl || !linksEl || window.innerWidth < 768) return null;
+      if (!navEl || !brandEl || !linksEl || window.innerWidth < 768) {
+        cachedDims = null;
+        return null;
+      }
 
       const availableWidth = Math.min(1152, window.innerWidth - 32); // max-w-6xl minus header px-4
       const brandW = brandEl.offsetWidth;
@@ -507,7 +539,8 @@ function Navbar() {
       const centerShift =
         isAbsoluteCentered && compactWidth < availableWidth ? (brandW - toggleW) / 2 : 0;
 
-      return { availableWidth, compactWidth, centerShift };
+      cachedDims = { availableWidth, compactWidth, centerShift };
+      return cachedDims;
     };
 
     const applyProgress = (p: number) => {
@@ -523,7 +556,7 @@ function Navbar() {
         return;
       }
 
-      const dims = getWidths();
+      const dims = cachedDims ?? measureWidths();
       if (!dims) return;
 
       const width = dims.availableWidth + (dims.compactWidth - dims.availableWidth) * p;
@@ -559,6 +592,12 @@ function Navbar() {
     };
 
     const onScroll = () => {
+      // Mobile navbar width is static — never run collapse rAF or force SVG cord layout reads on mobile scroll!
+      if (window.innerWidth < 768) {
+        lastScrollY = Math.max(0, window.scrollY);
+        return;
+      }
+
       const y = Math.max(0, window.scrollY);
       const delta = y - lastScrollY;
       lastScrollY = y;
@@ -566,16 +605,20 @@ function Navbar() {
       if (y <= 8) {
         targetProgress = 0;
       } else if (delta !== 0) {
-        // Directional delta scrub: collapses over 220px down, and immediately begins expanding on any scroll up
         targetProgress = Math.max(0, Math.min(1, targetProgress + delta / SCRUB_DISTANCE));
       }
-      startAnim();
+
+      if (Math.abs(targetProgress - currentProgress) > 0.001) {
+        startAnim();
+      }
     };
 
     const onResize = () => {
+      measureWidths();
       applyProgress(currentProgress);
     };
 
+    measureWidths();
     applyProgress(currentProgress);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
@@ -585,7 +628,7 @@ function Navbar() {
       window.removeEventListener("resize", onResize);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [isDesktopNav]);
 
   const handleNavClick = (id: string) => {
     setIsDrawerOpen(false);
@@ -623,24 +666,26 @@ function Navbar() {
             ref={linksRef}
             className="hidden md:flex items-center shrink-0 lg:absolute lg:left-1/2 lg:-translate-x-1/2"
           >
-            <TabBar
-              aria-label="Portfolio sections"
-              className="portfolio-nav-tabbar"
-              items={NAV.map((n) => ({
-                value: n.id,
-                label: n.label,
-              }))}
-              value={activeSection}
-              onValueChange={(nextId) => {
-                lockScrollSpyForNavigation(nextId);
-                window.history.replaceState(null, "", `#${nextId}`);
-                window.dispatchEvent(new HashChangeEvent("hashchange"));
-                const el = document.getElementById(nextId);
-                if (el) {
-                  el.scrollIntoView({ behavior: "smooth" });
-                }
-              }}
-            />
+            {isDesktopNav && (
+              <TabBar
+                aria-label="Portfolio sections"
+                className="portfolio-nav-tabbar"
+                items={NAV.map((n) => ({
+                  value: n.id,
+                  label: n.label,
+                }))}
+                value={activeSection}
+                onValueChange={(nextId) => {
+                  lockScrollSpyForNavigation(nextId);
+                  window.history.replaceState(null, "", `#${nextId}`);
+                  window.dispatchEvent(new HashChangeEvent("hashchange"));
+                  const el = document.getElementById(nextId);
+                  if (el) {
+                    el.scrollIntoView({ behavior: "smooth" });
+                  }
+                }}
+              />
+            )}
           </div>
 
           {/* Right Action Area: Mobile Menu Trigger (left of wrapped bulb) + Dedicated Cord Wrap Zone */}
@@ -1584,7 +1629,7 @@ const SmartLedgerDesc = () => (
       <p className="mb-4 text-base">The application follows a <strong>modular layered architecture inspired by Clean Architecture principles</strong>, with separation between UI, data, and networking layers.</p>
       <div className="flex flex-wrap gap-2 mb-2">
         {["Kotlin", "Material Design 3", "Room Database (KSP)", "Retrofit2 & Gson", "Coroutines & Flow", "WorkManager", "MPAndroidChart", "Glide & PhotoView"].map(t => (
-          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 backdrop-blur-md hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
+          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
         ))}
       </div>
     </div>
@@ -1716,7 +1761,7 @@ const ApplyTrackDesc = () => (
           "Vite 8",
           "TypeScript",
         ].map((t) => (
-          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 backdrop-blur-md hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
+          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
         ))}
       </div>
     </div>
@@ -1853,7 +1898,7 @@ const HealthcareAppDesc = () => (
           "SharedPreferences",
           "intl",
         ].map((t) => (
-          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 backdrop-blur-md hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
+          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
         ))}
       </div>
     </div>
@@ -1978,7 +2023,7 @@ const TradingAppDesc = () => (
           "flutter_test",
           "flutter_lints",
         ].map((t) => (
-          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 backdrop-blur-md hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
+          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
         ))}
       </div>
     </div>
@@ -2097,7 +2142,7 @@ const PulseGridDesc = () => (
           "image_picker",
           "sqflite_common_ffi",
         ].map((t) => (
-          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 backdrop-blur-md hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
+          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
         ))}
       </div>
     </div>
@@ -2215,7 +2260,7 @@ const ShoppingAppDesc = () => (
           "http",
           "intl",
         ].map((t) => (
-          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 backdrop-blur-md hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
+          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
         ))}
       </div>
     </div>
@@ -2323,7 +2368,7 @@ const AiBillOptimizerDesc = () => (
       </ul>
       <div className="flex flex-wrap gap-2 mb-2">
         {["Python", "Flask", "TensorFlow / Keras", "Random Forest", "Bi-LSTM", "Firebase", "Chart.js", "PRECON Dataset"].map(t => (
-          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 backdrop-blur-md hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
+          <span key={t} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 border border-foreground/10 dark:border-white/10 hover:bg-foreground/[0.09] dark:hover:bg-white/[0.12] hover:text-foreground transition-colors">{t}</span>
         ))}
       </div>
     </div>
@@ -2902,6 +2947,15 @@ function useIsTouchOrMobile() {
   return isMobile;
 }
 
+// 25 perfectly parallel interior extrusion planes (0.12px uniform pitch between -1.60px back & +1.60px front).
+// All planes stay strictly parallel (no fanned micro-tilts — those splayed apart at the far edges of wide emblems like
+// Android and read as a fanned deck of cards), and every interior plane shares ONE uniform edge shade so the side wall
+// reads as a single solid, continuous body with zero banding.
+const PLATFORM_EXTRUSION_SLICES = Array.from({ length: 25 }, (_, idx) =>
+  Number((-1.44 + idx * 0.12).toFixed(2))
+);
+const PLATFORM_EDGE_SHADE = "brightness(0.8) saturate(1.12)";
+
 function PlatformLogoIcon({
   platformKey,
   index,
@@ -3032,26 +3086,14 @@ function PlatformLogoIcon({
   }, [isActive, index]);
 
   useEffect(() => {
+    const state = animRef.current;
     return () => {
-      if (animRef.current.rafId !== null) {
-        cancelAnimationFrame(animRef.current.rafId);
-        animRef.current.rafId = null;
+      if (state.rafId !== null) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
       }
     };
   }, []);
-
-  // Tightly packed sub-pixel Z-slices (0.45px step) with rich saturated bevel shading (no muddy dark grey)
-  const depthLayers = [
-    { z: -2.0, filter: "brightness(0.84) saturate(1.12)" },
-    { z: -1.55, filter: "brightness(0.80) saturate(1.15)" },
-    { z: -1.1, filter: "brightness(0.77) saturate(1.16)" },
-    { z: -0.65, filter: "brightness(0.76) saturate(1.16)" },
-    { z: -0.2, filter: "brightness(0.78) saturate(1.15)" },
-    { z: 0.25, filter: "brightness(0.82) saturate(1.14)" },
-    { z: 0.7, filter: "brightness(0.86) saturate(1.12)" },
-    { z: 1.15, filter: "brightness(0.91) saturate(1.08)" },
-    { z: 1.6, filter: "brightness(0.95) saturate(1.05)" },
-  ];
 
   // Compute cursor position in the logo's 0..100 SVG coordinate space
   let gradX = -500;
@@ -3079,17 +3121,15 @@ function PlatformLogoIcon({
       <>
         <img
           src={meta.src}
-          alt={meta.label}
-          loading="lazy"
-          decoding="async"
+          alt=""
+          draggable={false}
           className={`${className} dark:hidden`}
           style={style}
         />
         <img
           src={meta.darkSrc}
-          alt={meta.label}
-          loading="lazy"
-          decoding="async"
+          alt=""
+          draggable={false}
           className={`${className} hidden dark:block`}
           style={style}
         />
@@ -3097,9 +3137,8 @@ function PlatformLogoIcon({
     ) : (
       <img
         src={meta.src}
-        alt={meta.label}
-        loading="lazy"
-        decoding="async"
+        alt=""
+        draggable={false}
         className={className}
         style={style}
       />
@@ -3117,33 +3156,31 @@ function PlatformLogoIcon({
         ref={bodyRef}
         className="platform-3d-body relative block w-full h-full"
       >
-        {/* Crisp back face so the emblem looks full-color from 180° too */}
+        {/* Crisp back face (-1.60px) */}
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 block"
-          style={{ transform: "translateZ(-2.45px)" }}
+          style={{ transform: "translateZ(-1.6px)" }}
         >
           {renderImg("w-full h-full object-contain")}
         </span>
 
-        {/* Tightly stacked Z-extrusion slices for a seamless, solid 3D edge at 90°/270° */}
-        {depthLayers.map((layer) => (
+        {/* Seamless 0.16px-pitch interior extrusion core (zero gaps & zero brightness seams at 90°/270°) */}
+        {PLATFORM_EXTRUSION_SLICES.map((z) => (
           <span
-            key={layer.z}
+            key={z}
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 block"
-            style={{
-              transform: `translateZ(${layer.z}px)`,
-            }}
+            style={{ transform: `translateZ(${z}px)` }}
           >
-            {renderImg("w-full h-full object-contain", { filter: layer.filter })}
+            {renderImg("w-full h-full object-contain", { filter: PLATFORM_EDGE_SHADE })}
           </span>
         ))}
 
-        {/* Front face + alpha-masked directional crescent shine triggered only where the card's cursor glow touches it */}
+        {/* Front face (+1.60px) + alpha-masked directional crescent shine */}
         <span
           className="absolute inset-0 block"
-          style={{ transform: "translateZ(2px)" }}
+          style={{ transform: "translateZ(1.6px)" }}
         >
           {renderImg("w-full h-full object-contain")}
 
@@ -3220,10 +3257,12 @@ function ProjectSpotlightCard({
   onClick?: () => void;
   onMouseEnter?: () => void;
 }) {
+  const isTouchOrMobile = useIsTouchOrMobile();
   const [mousePos, setMousePos] = useState({ x: -1000, y: -1000, clientX: -1000, clientY: -1000 });
   const [isHovered, setIsHovered] = useState(false);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (isTouchOrMobile) return;
     const rect = e.currentTarget.getBoundingClientRect();
     setMousePos({
       x: e.clientX - rect.left,
@@ -3245,15 +3284,17 @@ function ProjectSpotlightCard({
       <div
         onMouseMove={handleMouseMove}
         onMouseEnter={() => {
-          setIsHovered(true);
+          if (!isTouchOrMobile) setIsHovered(true);
           if (onMouseEnter) onMouseEnter();
         }}
         onMouseLeave={() => {
-          setIsHovered(false);
-          setMousePos({ x: -1000, y: -1000, clientX: -1000, clientY: -1000 });
+          if (isHovered) {
+            setIsHovered(false);
+            setMousePos({ x: -1000, y: -1000, clientX: -1000, clientY: -1000 });
+          }
         }}
         onClick={onClick}
-        className={`group relative rounded-3xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 transition-all duration-500 ease-out hover:-translate-y-2.5 hover:shadow-[0_28px_60px_-15px_rgba(0,0,0,0.2)] dark:hover:shadow-[0_32px_75px_-15px_rgba(0,0,0,0.8)] ${hoverBorderClass} overflow-hidden flex flex-col ${className}`}
+        className={`perf-card-contain group relative rounded-3xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 transition-all duration-500 ease-out hover:-translate-y-2.5 hover:shadow-[0_28px_60px_-15px_rgba(0,0,0,0.2)] dark:hover:shadow-[0_32px_75px_-15px_rgba(0,0,0,0.8)] ${hoverBorderClass} overflow-hidden flex flex-col ${className}`}
       >
         {/* Per-project single seamless spotlight with natural inverse-square light falloff */}
         {lightGlowColor ? (
@@ -3317,7 +3358,7 @@ function ProjectVisualStage({
     <div
       ref={stageRef}
       onClick={onClick}
-      className={`md:col-span-5 relative aspect-[16/11] sm:aspect-[16/9] md:aspect-[4/3] max-h-[340px] sm:max-h-[300px] md:max-h-none w-full rounded-2xl overflow-hidden bg-slate-950 cursor-pointer flex items-center justify-center p-4 border border-border/60 dark:border-white/10 ${
+      className={`perf-card-contain md:col-span-5 relative aspect-[16/11] sm:aspect-[16/9] md:aspect-[4/3] max-h-[340px] sm:max-h-[300px] md:max-h-none w-full rounded-2xl overflow-hidden bg-slate-950 cursor-pointer flex items-center justify-center p-4 border border-border/60 dark:border-white/10 ${
         active ? "shadow-2xl" : ""
       } group-hover:shadow-2xl transition-all ${!isEven ? "md:order-1" : "md:order-2"}`}
     >
@@ -3392,6 +3433,9 @@ function ProjectVisualStage({
 function Projects() {
   const [selectedProject, setSelectedProject] = useState<any>(null);
   const [projectNavDir, setProjectNavDir] = useState<number>(0);
+  // Modal renders into <body> so it stays viewport-fixed even when this section uses content-visibility containment
+  const [portalReady, setPortalReady] = useState(false);
+  useEffect(() => setPortalReady(true), []);
 
   const projects = [
     {
@@ -3816,7 +3860,7 @@ function Projects() {
                         {p.tech.map((t) => (
                           <span
                             key={t}
-                            className="rounded-full text-xs font-medium px-3 py-1 border border-foreground/10 dark:border-white/10 bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85 backdrop-blur-md"
+                            className="rounded-full text-xs font-medium px-3 py-1 border border-foreground/10 dark:border-white/10 bg-foreground/[0.05] dark:bg-white/[0.06] text-foreground/80 dark:text-foreground/85"
                           >
                             {t}
                           </span>
@@ -3845,6 +3889,8 @@ function Projects() {
           })}
         </motion.div>
       </div>
+      {portalReady &&
+        createPortal(
       <AnimatePresence>
         {selectedProject && (
           <motion.div
@@ -3887,7 +3933,9 @@ function Projects() {
             />
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+          document.body
+        )}
     </section>
   );
 }
@@ -4259,12 +4307,87 @@ function Footer() {
   );
 }
 
+/**
+ * Lets the browser skip style, layout & paint for below-the-fold sections that are off-screen
+ * (content-visibility: auto). This is the big win for theme switching on old phones/laptops: toggling `.dark`
+ * then only restyles what is actually on screen instead of the entire ~4,000-node page.
+ *
+ * Each section's placeholder size is its real measured height (after fonts load), so scroll length, the
+ * scrollbar and #anchor navigation stay pixel-identical. Visuals are unchanged: on-screen content renders exactly as before.
+ */
+function useOffscreenRenderSkipping() {
+  useEffect(() => {
+    if (typeof CSS === "undefined" || !CSS.supports("content-visibility", "auto")) return;
+
+    const SECTION_IDS = ["about", "skills", "services", "projects", "experience", "contact"];
+    const getTargets = () =>
+      [
+        ...SECTION_IDS.map((id) => document.getElementById(id)),
+        document.querySelector<HTMLElement>("body > div footer, footer"),
+      ].filter((el): el is HTMLElement => !!el);
+
+    let cancelled = false;
+    let resizeTimer: number | null = null;
+    let lastWidth = window.innerWidth;
+
+    const apply = () => {
+      if (cancelled) return;
+      const els = getTargets();
+      // Measure true rendered heights in one layout pass, then enable skipping with exact placeholders
+      els.forEach((el) => {
+        el.style.contentVisibility = "";
+        el.style.containIntrinsicSize = "";
+      });
+      const heights = els.map((el) => el.offsetHeight);
+      els.forEach((el, i) => {
+        if (heights[i] > 0) {
+          el.style.containIntrinsicSize = `auto ${heights[i]}px`;
+          el.style.contentVisibility = "auto";
+        }
+      });
+    };
+
+    const schedule = () => {
+      const idle = (window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      }).requestIdleCallback;
+      if (idle) idle(apply, { timeout: 2000 });
+      else window.setTimeout(apply, 600);
+    };
+
+    const start = () => {
+      const fontsReady = document.fonts?.ready ?? Promise.resolve();
+      fontsReady.then(schedule, schedule);
+    };
+
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+
+    // Section heights only change meaningfully when the width changes (ignore mobile URL-bar height changes)
+    const onResize = () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(apply, 350);
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", start);
+      window.removeEventListener("resize", onResize);
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+    };
+  }, []);
+}
+
 export function Portfolio() {
+  useOffscreenRenderSkipping();
   return (
     <div className="relative min-h-screen bg-background text-foreground overflow-x-hidden selection:bg-primary/20 selection:text-foreground">
       <SiteBackground />
       <Navbar />
-      <main data-glisse-backdrop>
+      <main>
         <Hero />
         <About />
         <Skills />

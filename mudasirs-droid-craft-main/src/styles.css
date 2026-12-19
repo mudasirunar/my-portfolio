@@ -197,6 +197,12 @@
 
 .animate-float {
   animation: float 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Isolate heavy cards so hover/scroll animations and theme snapshots never trigger cross-card repaints */
+.perf-card-contain {
+  contain: layout style paint;
 }
 
 /* Hide native OS scrollbar in modal and horizontal pill strips */
@@ -229,7 +235,7 @@
 
 /* 3D extruded platform logo stage */
 .platform-3d-stage {
-  perspective: 520px;
+  perspective: 680px;
 }
 
 .platform-3d-body {
@@ -282,10 +288,17 @@
 }
 
 /* Circular theme blast originating from the hanging light bulb (View Transitions API) */
+.theme-blast-active::view-transition-group(root) {
+  animation: none;
+  pointer-events: none;
+}
+
 .theme-blast-active::view-transition-old(root),
 .theme-blast-active::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+  contain: paint;
+  backface-visibility: hidden;
 }
 
 .theme-blast-active::view-transition-old(root) {
@@ -294,7 +307,16 @@
 
 .theme-blast-active::view-transition-new(root) {
   z-index: 9999;
+  will-change: clip-path;
   animation: theme-circle-blast 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Pause ambient infinite background loops during the 0.58s blast so ::view-transition-new(root) stays GPU-cached */
+.theme-blast-active .animate-float,
+.theme-blast-active .bulb-living-aura,
+.theme-blast-active .animate-ping,
+.theme-blast-active .animate-pulse {
+  animation-play-state: paused !important;
 }
 
 @keyframes theme-circle-blast {

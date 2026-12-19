@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { memo, useEffect, useRef, useState } from "react";
 import { motion, useScroll, useSpring, useTransform, useMotionValueEvent, type MotionValue } from "framer-motion";
 
 const GIT_NODES = [
@@ -132,9 +132,25 @@ function ActiveCircuitPad({
   );
 }
 
-export function SiteBackground() {
+export const SiteBackground = memo(function SiteBackground() {
   const { scrollYProgress } = useScroll();
-  const [hudState, setHudState] = useState({ line: 1, pct: 0, stage: "INIT" });
+  const [viewportTier, setViewportTier] = useState<"ssr" | "mobile" | "desktop">("ssr");
+  const isMdRef = useRef(false);
+  const hudLineRef = useRef<HTMLSpanElement | null>(null);
+  const hudPctRef = useRef<HTMLSpanElement | null>(null);
+  const hudStageRef = useRef<HTMLSpanElement | null>(null);
+  const lastHudRef = useRef({ line: 1, pct: 0, stage: "INIT" });
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const syncViewport = () => {
+      isMdRef.current = mq.matches;
+      setViewportTier(mq.matches ? "desktop" : "mobile");
+    };
+    syncViewport();
+    mq.addEventListener("change", syncViewport);
+    return () => mq.removeEventListener("change", syncViewport);
+  }, []);
 
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 95,
@@ -143,6 +159,8 @@ export function SiteBackground() {
   });
 
   useMotionValueEvent(smoothProgress, "change", (latest) => {
+    // Telemetry HUD is hidden below md — skip work completely on phones, and update DOM refs directly on desktop (zero React re-renders!)
+    if (!isMdRef.current) return;
     const clamped = Math.min(1, Math.max(0, latest));
     const pct = Math.round(clamped * 100);
     const line = Math.max(1, Math.round(clamped * 256));
@@ -156,9 +174,20 @@ export function SiteBackground() {
         : clamped < 0.88
         ? "SYNC"
         : "DEPLOY";
-    setHudState((prev) =>
-      prev.pct === pct && prev.stage === stage ? prev : { line, pct, stage }
-    );
+
+    const prev = lastHudRef.current;
+    if (prev.line !== line && hudLineRef.current) {
+      prev.line = line;
+      hudLineRef.current.textContent = `LN ${String(line).padStart(3, "0")}`;
+    }
+    if (prev.pct !== pct && hudPctRef.current) {
+      prev.pct = pct;
+      hudPctRef.current.textContent = `${String(pct).padStart(3, "0")}%`;
+    }
+    if (prev.stage !== stage && hudStageRef.current) {
+      prev.stage = stage;
+      hudStageRef.current.textContent = stage;
+    }
   });
 
   // Parallax & scroll-driven transforms (forward on scroll down, reverse on scroll up)
@@ -198,10 +227,14 @@ export function SiteBackground() {
   return (
     <div
       aria-hidden="true"
+      style={{ contain: "strict", transform: "translateZ(0)" }}
       className="fixed inset-0 pointer-events-none overflow-hidden z-0 select-none bg-[#F8FAFC] dark:bg-[#090C12]"
     >
       {/* 1. Prominent Parallax Engineering Blueprint Grid */}
-      <motion.div style={{ y: gridY }} className="absolute -inset-y-32 inset-x-0">
+      <motion.div
+        style={{ y: gridY, willChange: "transform" }}
+        className="absolute -inset-y-32 inset-x-0"
+      >
         <div
           className="w-full h-full dark:hidden"
           style={{
@@ -222,33 +255,34 @@ export function SiteBackground() {
 
       {/* 2. Parallax Monochrome Code Glyphs (Mobile & Desktop) */}
       <motion.div
-        style={{ y: mobileTopY, rotate: mobileCodeRotate }}
+        style={{ y: mobileTopY, rotate: mobileCodeRotate, willChange: "transform" }}
         className="absolute left-[12%] md:left-[14%] top-[10%] md:top-[14%] font-mono text-[56px] md:text-[96px] lg:text-[124px] font-bold tracking-tighter text-slate-900/[0.16] dark:text-white/[0.15]"
       >
         &lt;/&gt;
       </motion.div>
       <motion.div
-        style={{ y: mobileBottomY, rotate: mobileBraceRotate }}
+        style={{ y: mobileBottomY, rotate: mobileBraceRotate, willChange: "transform" }}
         className="absolute right-[12%] md:right-[15%] top-[12%] md:top-[15%] font-mono text-[38px] md:text-[62px] lg:text-[74px] font-bold tracking-tighter text-slate-900/[0.15] dark:text-white/[0.14]"
       >
         =&gt;
       </motion.div>
       <motion.div
-        style={{ y: mobileTopY, rotate: mobileBraceRotate }}
+        style={{ y: mobileTopY, rotate: mobileBraceRotate, willChange: "transform" }}
         className="absolute left-[10%] md:left-[15%] bottom-[11%] md:bottom-[14%] font-mono text-[30px] md:text-[44px] lg:text-[52px] font-semibold tracking-tight text-slate-900/[0.15] dark:text-white/[0.14]"
       >
         async()
       </motion.div>
       <motion.div
-        style={{ y: mobileBottomY, rotate: mobileCodeRotate }}
+        style={{ y: mobileBottomY, rotate: mobileCodeRotate, willChange: "transform" }}
         className="absolute right-[12%] md:right-[14%] bottom-[9%] md:bottom-[12%] font-mono text-[56px] md:text-[96px] lg:text-[124px] font-bold tracking-tighter text-slate-900/[0.16] dark:text-white/[0.15]"
       >
         &#123; &#125;
       </motion.div>
 
       {/* 3a. Desktop & Tablet Centerpiece (md+): Monochrome Wireframe Laptop + Mobile + Android / Flutter / Apple Icons */}
+      {viewportTier !== "mobile" && (
       <motion.div
-        style={{ y: centerY }}
+        style={{ y: centerY, willChange: "transform" }}
         className="hidden md:flex absolute inset-0 items-center justify-center"
       >
         <svg
@@ -483,10 +517,12 @@ export function SiteBackground() {
           </motion.g>
         </svg>
       </motion.div>
+      )}
 
       {/* 3b. Mobile Centerpiece (< md): Scaled-Up Wireframe Smartphone (No Laptop) + Orbiting Platform Icons */}
+      {viewportTier !== "desktop" && (
       <motion.div
-        style={{ y: centerY }}
+        style={{ y: centerY, willChange: "transform" }}
         className="flex md:hidden absolute inset-0 items-center justify-center"
       >
         <svg
@@ -590,6 +626,7 @@ export function SiteBackground() {
           </motion.g>
         </svg>
       </motion.div>
+      )}
 
       {/* 4. Left Schematic: Scroll-Driven Git Commit & Branch Graph (Responsive on Mobile & Desktop) */}
       <svg
@@ -737,15 +774,15 @@ export function SiteBackground() {
       {/* 7. Live Scroll-Linked Developer Telemetry Corner HUD (Desktop & Tablet) */}
       <div className="hidden md:flex fixed bottom-5 left-5 items-center gap-2 font-mono text-[11px] tracking-wider text-slate-700/60 dark:text-slate-300/55">
         <span className="w-1.5 h-1.5 rounded-full bg-primary/80" />
-        <span>LN {String(hudState.line).padStart(3, "0")}</span>
+        <span ref={hudLineRef}>LN 001</span>
         <span className="opacity-40">|</span>
-        <span>{String(hudState.pct).padStart(3, "0")}%</span>
+        <span ref={hudPctRef}>000%</span>
       </div>
 
       <div className="hidden md:flex fixed bottom-5 right-5 items-center gap-2 font-mono text-[11px] tracking-wider text-slate-700/60 dark:text-slate-300/55">
         <span className="opacity-50">STAGE:</span>
-        <span className="text-primary font-semibold">{hudState.stage}</span>
+        <span ref={hudStageRef} className="text-primary font-semibold">INIT</span>
       </div>
     </div>
   );
-}
+});
