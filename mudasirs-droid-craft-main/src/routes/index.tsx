@@ -77,6 +77,7 @@ export const Route = createFileRoute("/")({
                   "addressCountry": "PK",
                 },
                 "sameAs": [
+                  "https://tensorvale.dev",
                   "https://github.com/mudasirunar",
                   "https://www.linkedin.com/in/mudasir-ali-442196261",
                 ],
@@ -164,6 +165,46 @@ export const Route = createFileRoute("/")({
                   "applicationCategory": "UtilitiesApplication",
                   "description": "AI-powered electricity bill optimizer and 24-hour load forecaster using Random Forest and Bi-LSTM neural networks.",
                   "url": "https://bill-optimizer.vercel.app/",
+                },
+              ],
+            },
+            {
+              "@type": "Blog",
+              "@id": "https://tensorvale.dev/#blog",
+              "name": "TensorVale",
+              "url": "https://tensorvale.dev",
+              "description": "Independent Tech & AI engineering publication featuring evergreen architecture guides, verified benchmarks, interactive tools, and visual cheat sheets across AI, web development, cloud, databases, security, and hardware.",
+              "inLanguage": "en-US",
+              "author": {
+                "@id": "https://mudasir.tech/#person",
+              },
+              "publisher": {
+                "@id": "https://mudasir.tech/#person",
+              },
+              "blogPost": [
+                {
+                  "@type": "TechArticle",
+                  "headline": "How AI Agents Work: Tools, Memory, and Planning Explained",
+                  "url": "https://tensorvale.dev/ai/how-ai-agents-work",
+                  "author": {
+                    "@id": "https://mudasir.tech/#person",
+                  },
+                },
+                {
+                  "@type": "TechArticle",
+                  "headline": "Next.js vs. React + Vite: Which Should You Choose?",
+                  "url": "https://tensorvale.dev/dev/nextjs-vs-react-vite",
+                  "author": {
+                    "@id": "https://mudasir.tech/#person",
+                  },
+                },
+                {
+                  "@type": "TechArticle",
+                  "headline": "Best Free AI Coding Assistants in 2026: Copilot, Cursor, Antigravity & Local AI",
+                  "url": "https://tensorvale.dev/tools/best-free-ai-coding-assistants",
+                  "author": {
+                    "@id": "https://mudasir.tech/#person",
+                  },
                 },
               ],
             },

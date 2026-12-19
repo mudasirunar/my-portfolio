@@ -315,8 +315,58 @@
 .theme-blast-active .animate-float,
 .theme-blast-active .bulb-living-aura,
 .theme-blast-active .animate-ping,
-.theme-blast-active .animate-pulse {
+.theme-blast-active .animate-pulse,
+.theme-blast-active .shimmer-skeleton::after {
   animation-play-state: paused !important;
+}
+
+/* Smooth GPU-composited shimmer placeholder for preview images while loading */
+@keyframes preview-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.shimmer-skeleton {
+  overflow: hidden;
+  background-color: rgba(148, 163, 184, 0.16);
+}
+
+.dark .shimmer-skeleton {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.shimmer-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  animation: preview-shimmer 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+.dark .shimmer-skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.12) 50%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer-skeleton::after {
+    animation: none;
+  }
 }
 
 @keyframes theme-circle-blast {

@@ -144,6 +144,7 @@ const SECTION_TITLES: Record<string, string> = {
   skills: "Skills | Mudasir Ali",
   services: "Services | Mudasir Ali",
   projects: "Projects | Mudasir Ali",
+  writing: "Writing & TensorVale | Mudasir Ali",
   experience: "Experience | Mudasir Ali",
   contact: "Contact | Mudasir Ali",
 };

@@ -8,7 +8,7 @@ import {
   Github, Linkedin, Mail, Phone, Download, ArrowRight, ArrowLeft, Code2, Smartphone,
   Database, Cloud, Cpu, Layers, GitBranch, Sparkles, Briefcase, GraduationCap,
   Palette, Zap, Brain, Send, MapPin, Bug, TestTube, X, ChevronLeft, ChevronRight, ExternalLink, Award,
-  Menu, ArrowUpRight, CheckCircle2, Loader2
+  Menu, ArrowUpRight, CheckCircle2, Loader2, BookOpen, Rss
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -32,6 +32,11 @@ import androidPlatformLogo from "@/assets/platform-logos/android-icon.svg";
 import webPlatformLogo from "@/assets/platform-logos/globe-svgrepo-com.svg";
 import applePlatformLogo from "@/assets/platform-logos/apple.svg";
 import appleDarkPlatformLogo from "@/assets/platform-logos/apple_dark.svg";
+
+import tensorvaleOg from "@/assets/tensorvale/tensorvale-og.jpg";
+import tvAiAgentsImg from "@/assets/tensorvale/how-ai-agents-work.webp";
+import tvNextVsViteImg from "@/assets/tensorvale/nextjs-vs-react-vite.webp";
+import tvAiAssistantsImg from "@/assets/tensorvale/best-free-ai-coding-assistants.webp";
 
 type PlatformKey = "flutter" | "android" | "web" | "ios";
 
@@ -3940,6 +3945,353 @@ function Projects() {
   );
 }
 
+function ShimmerPreviewImage({
+  src,
+  alt,
+  aspectClass = "aspect-[16/9]",
+  width = 1200,
+  height = 675,
+  imgClassName = "",
+}: {
+  src: string;
+  alt: string;
+  aspectClass?: string;
+  width?: number;
+  height?: number;
+  imgClassName?: string;
+}) {
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, [src]);
+
+  return (
+    <div
+      className={`relative w-full overflow-hidden bg-muted/60 dark:bg-white/[0.04] ${aspectClass}`}
+    >
+      {!loaded && (
+        <div
+          aria-hidden="true"
+          className="shimmer-skeleton absolute inset-0"
+        />
+      )}
+      <img
+        ref={imgRef}
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        loading="lazy"
+        decoding="async"
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+        className={`w-full h-full object-cover transition-all duration-500 ${
+          loaded ? "opacity-100 scale-100" : "opacity-0 scale-[1.01]"
+        } ${imgClassName}`}
+      />
+    </div>
+  );
+}
+
+function Writing() {
+  const categories = [
+    { label: "AI & Agents", url: "https://tensorvale.dev/ai" },
+    { label: "Web & Dev", url: "https://tensorvale.dev/dev" },
+    { label: "Cloud & DevOps", url: "https://tensorvale.dev/cloud" },
+    { label: "Data & Databases", url: "https://tensorvale.dev/data" },
+    { label: "Security", url: "https://tensorvale.dev/security" },
+    { label: "Hardware", url: "https://tensorvale.dev/hardware" },
+    { label: "Tools & Stacks", url: "https://tensorvale.dev/tools" },
+    { label: "Cheat Sheets", url: "https://tensorvale.dev/cheatsheets" },
+  ];
+
+  const techStack = [
+    "Next.js 16 (Static Export)",
+    "TypeScript",
+    "Tailwind CSS v4",
+    "MDX",
+    "Cloud Firestore",
+    "Cloudflare Pages",
+  ];
+
+  const featuredGuides = [
+    {
+      title: "How AI Agents Work: Tools, Memory, and Planning Explained",
+      category: "AI & Agents",
+      categoryColor:
+        "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
+      description:
+        "How AI agents combine LLM reasoning, JSON tool calling, short- and long-term memory, and ReAct loops to complete multi-step tasks safely.",
+      url: "https://tensorvale.dev/ai/how-ai-agents-work",
+      image: tvAiAgentsImg,
+      alt: "How AI Agents Work — Tools, Memory, and Planning architecture diagram on TensorVale",
+    },
+    {
+      title: "Next.js vs. React + Vite: Which Should You Choose?",
+      category: "Web & Dev",
+      categoryColor:
+        "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
+      description:
+        "Compare Next.js and React + Vite across SEO, SSR vs. CSR, static export hosting, performance, and architecture fit.",
+      url: "https://tensorvale.dev/dev/nextjs-vs-react-vite",
+      image: tvNextVsViteImg,
+      alt: "Next.js vs. React (Vite) architecture comparison diagram on TensorVale",
+    },
+    {
+      title:
+        "Best Free AI Coding Assistants in 2026: Copilot, Cursor, Antigravity & Local AI",
+      category: "Tools & Stacks",
+      categoryColor:
+        "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20",
+      description:
+        "Compare the best free AI coding assistants including GitHub Copilot, Cursor, Google Antigravity, Continue, and local LLM workflows.",
+      url: "https://tensorvale.dev/tools/best-free-ai-coding-assistants",
+      image: tvAiAssistantsImg,
+      alt: "Claude, ChatGPT, and Gemini AI coding assistants comparison illustration on TensorVale",
+    },
+  ];
+
+  return (
+    <section id="writing" className="relative py-20 sm:py-24 px-4 sm:px-6">
+      <div className="max-w-6xl mx-auto">
+        <SectionHeader
+          eyebrow="Writing & Publication"
+          title="Independent Tech & AI Publishing"
+          subtitle="Sharing evergreen engineering architecture guides, verified benchmarks, and visual developer cheat sheets."
+        />
+
+        {/* Main TensorVale Publication Showcase Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <Card className="perf-card-contain group relative rounded-3xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 shadow-sm hover:shadow-[0_24px_55px_-15px_rgba(0,0,0,0.18)] dark:hover:shadow-[0_28px_65px_-15px_rgba(0,0,0,0.75)] hover:border-primary/40 transition-all duration-300 overflow-hidden p-5 sm:p-7 lg:p-8">
+            <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+              {/* Left: TensorVale Preview Image with Shimmer */}
+              <a
+                href="https://tensorvale.dev"
+                target="_blank"
+                rel="noopener"
+                aria-label="Visit TensorVale — Independent Tech, AI & Software Guides"
+                onClick={() =>
+                  logAnalyticsEvent("tensorvale_click", {
+                    target: "publication_preview",
+                  })
+                }
+                className="lg:col-span-5 block rounded-2xl overflow-hidden border border-border/70 dark:border-white/10 shadow-md group/preview focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <ShimmerPreviewImage
+                  src={tensorvaleOg}
+                  alt="TensorVale — Independent Tech, AI & Software Guides (tensorvale.dev)"
+                  aspectClass="aspect-[1200/630]"
+                  width={1200}
+                  height={630}
+                  imgClassName="group-hover/preview:scale-[1.03]"
+                />
+              </a>
+
+              {/* Right: Editorial Bio, Topics, Stack & DoFollow CTA */}
+              <div className="lg:col-span-7 flex flex-col justify-between space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full border border-primary/25 bg-primary/10 text-primary">
+                    <BookOpen className="w-3.5 h-3.5" />
+                    Creator &amp; Author
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-mono text-muted-foreground px-2.5 py-1 rounded-full border border-border/70 bg-background/50">
+                    tensorvale.dev
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                    <a
+                      href="https://tensorvale.dev"
+                      target="_blank"
+                      rel="noopener"
+                      onClick={() =>
+                        logAnalyticsEvent("tensorvale_click", {
+                          target: "publication_heading",
+                        })
+                      }
+                      className="hover:text-primary transition-colors inline-flex items-center gap-2 group/title"
+                    >
+                      <span>TensorVale — Tech &amp; AI Engineering Publication</span>
+                      <ArrowUpRight className="w-5 h-5 text-primary/80 shrink-0 transition-transform duration-200 group-hover/title:translate-x-0.5 group-hover/title:-translate-y-0.5" />
+                    </a>
+                  </h3>
+                  <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
+                    <a
+                      href="https://tensorvale.dev"
+                      target="_blank"
+                      rel="noopener"
+                      onClick={() =>
+                        logAnalyticsEvent("tensorvale_click", {
+                          target: "publication_inline_bio",
+                        })
+                      }
+                      className="text-foreground font-semibold underline decoration-primary/40 underline-offset-4 hover:text-primary hover:decoration-primary transition-colors"
+                    >
+                      TensorVale
+                    </a>{" "}
+                    is my independent Tech &amp; AI engineering publication featuring evergreen architecture guides, verified benchmarks, interactive tools, and visual cheat sheets across AI, web development, cloud, databases, security, and hardware.
+                  </p>
+                </div>
+
+                {/* Clickable TensorVale Category Chips */}
+                <div className="flex flex-wrap gap-1.5">
+                  {categories.map((cat) => (
+                    <a
+                      key={cat.url}
+                      href={cat.url}
+                      target="_blank"
+                      rel="noopener"
+                      onClick={() =>
+                        logAnalyticsEvent("tensorvale_category_click", {
+                          category: cat.label,
+                          category_url: cat.url,
+                        })
+                      }
+                      className="inline-flex items-center gap-1 rounded-full text-xs font-medium px-2.5 py-1 border border-foreground/10 dark:border-white/10 bg-foreground/[0.04] dark:bg-white/[0.05] text-foreground/80 hover:border-primary/40 hover:bg-primary/10 hover:text-primary transition-colors"
+                    >
+                      <span>{cat.label}</span>
+                      <ArrowUpRight className="w-3 h-3 opacity-60" />
+                    </a>
+                  ))}
+                </div>
+
+                {/* Publication Tech Stack */}
+                <div className="pt-1 text-xs text-muted-foreground leading-relaxed">
+                  <span className="font-semibold text-foreground/80">Built with:</span>{" "}
+                  {techStack.join(" · ")}
+                </div>
+
+                {/* Primary & RSS Actions */}
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <Button asChild size="sm" className="rounded-full px-5 shadow-sm group/cta">
+                    <a
+                      href="https://tensorvale.dev"
+                      target="_blank"
+                      rel="noopener"
+                      onClick={() =>
+                        logAnalyticsEvent("tensorvale_click", {
+                          target: "publication_cta",
+                        })
+                      }
+                    >
+                      <span>Explore TensorVale Guides</span>
+                      <ArrowUpRight className="w-4 h-4 ml-1.5 transition-transform duration-200 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
+                    </a>
+                  </Button>
+                  <a
+                    href="https://tensorvale.dev/feed.xml"
+                    target="_blank"
+                    rel="noopener"
+                    onClick={() =>
+                      logAnalyticsEvent("tensorvale_click", {
+                        target: "publication_rss",
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground px-3 py-2 rounded-full border border-border/70 bg-background/40 hover:bg-background/80 transition-colors"
+                  >
+                    <Rss className="w-3.5 h-3.5 text-primary" />
+                    <span>RSS Feed</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </Card>
+        </motion.div>
+
+        {/* Featured Guides Sub-Row */}
+        <div className="mt-10">
+          <div className="flex items-center justify-between gap-4 mb-5 px-1">
+            <h3 className="text-sm uppercase tracking-wider font-semibold text-muted-foreground">
+              Featured Guides on TensorVale
+            </h3>
+            <a
+              href="https://tensorvale.dev/contents"
+              target="_blank"
+              rel="noopener"
+              onClick={() =>
+                logAnalyticsEvent("tensorvale_click", {
+                  target: "all_guides_link",
+                })
+              }
+              className="text-xs sm:text-sm font-medium text-primary hover:underline underline-offset-4 inline-flex items-center gap-1"
+            >
+              <span>Browse all guides</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+          <motion.div
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: "-60px" }}
+            variants={stagger}
+            className="grid grid-cols-1 md:grid-cols-3 gap-5"
+          >
+            {featuredGuides.map((guide) => (
+              <motion.a
+                key={guide.url}
+                variants={fadeUp}
+                href={guide.url}
+                target="_blank"
+                rel="noopener"
+                onClick={() =>
+                  logAnalyticsEvent("tensorvale_guide_click", {
+                    guide_title: guide.title,
+                    guide_url: guide.url,
+                  })
+                }
+                className="perf-card-contain group flex flex-col rounded-2xl border border-slate-400/70 dark:border-white/[0.15] ring-1 ring-inset ring-white/60 dark:ring-white/[0.04] bg-card/60 dark:bg-card/55 shadow-sm hover:shadow-card hover:-translate-y-1.5 hover:border-primary/40 transition-all duration-300 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <div className="border-b border-border/60 dark:border-white/10">
+                  <ShimmerPreviewImage
+                    src={guide.image}
+                    alt={guide.alt}
+                    aspectClass="aspect-[16/9]"
+                    width={1200}
+                    height={675}
+                    imgClassName="group-hover:scale-[1.04]"
+                  />
+                </div>
+
+                <div className="p-5 flex-1 flex flex-col justify-between gap-3.5">
+                  <div>
+                    <span
+                      className={`inline-flex items-center text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${guide.categoryColor}`}
+                    >
+                      {guide.category}
+                    </span>
+                    <h4 className="mt-2.5 text-base font-bold leading-snug text-foreground group-hover:text-primary transition-colors">
+                      {guide.title}
+                    </h4>
+                    <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed line-clamp-3">
+                      {guide.description}
+                    </p>
+                  </div>
+
+                  <div className="pt-2 border-t border-border/50 flex items-center justify-between text-xs font-medium text-primary">
+                    <span>Read guide on TensorVale</span>
+                    <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </div>
+                </div>
+              </motion.a>
+            ))}
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Experience() {
   const items = [
     {
@@ -4319,7 +4671,7 @@ function useOffscreenRenderSkipping() {
   useEffect(() => {
     if (typeof CSS === "undefined" || !CSS.supports("content-visibility", "auto")) return;
 
-    const SECTION_IDS = ["about", "skills", "services", "projects", "experience", "contact"];
+    const SECTION_IDS = ["about", "skills", "services", "projects", "writing", "experience", "contact"];
     const getTargets = () =>
       [
         ...SECTION_IDS.map((id) => document.getElementById(id)),
@@ -4393,6 +4745,7 @@ export function Portfolio() {
         <Skills />
         <Services />
         <Projects />
+        <Writing />
         <Experience />
         <Contact />
       </main>
